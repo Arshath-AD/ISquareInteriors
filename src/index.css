@@ -1,78 +1,132 @@
+/* ── Google Fonts: Plus Jakarta Sans ───────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── Base reset ─────────────────────────────────────────────────────────── */
 @layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
   html {
     scroll-behavior: smooth;
-  }
-
-  body {
-    @apply bg-cream text-charcoal font-sans antialiased;
     overflow-x: hidden;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-serif;
+  body {
+    /* Raw CSS values instead of @apply — avoids Tailwind @layer base resolution order issue */
+    background-color: #F6F6F4; /* alabaster */
+    color: #1E1E1E;            /* charcoal */
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  }
+
+  /* Respect prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .reveal { opacity: 1 !important; transform: none !important; }
   }
 }
 
+/* ── Component utilities ────────────────────────────────────────────────── */
 @layer components {
 
-  /* ── Buttons ───────────────────────────────────────────────── */
-  .btn-primary {
-    @apply inline-flex items-center gap-2 bg-navy-700 text-white px-7 py-3.5 text-sm font-medium tracking-wider uppercase transition-all duration-300 ease-elegant hover:bg-gold-400 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400;
-  }
-
-  .btn-outline {
-    @apply inline-flex items-center gap-2 border border-navy-700 text-navy-700 px-7 py-3.5 text-sm font-medium tracking-wider uppercase transition-all duration-300 ease-elegant hover:bg-navy-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700;
-  }
-
-  .btn-gold {
-    @apply inline-flex items-center gap-2 bg-gold-400 text-white px-7 py-3.5 text-sm font-medium tracking-wider uppercase transition-all duration-300 ease-elegant hover:bg-navy-700 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700;
-  }
-
-  /* ── Section container ─────────────────────────────────────── */
+  /* Container */
   .container-site {
-    @apply w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 xl:px-16;
+    @apply w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20;
   }
 
-  /* ── Section spacing ───────────────────────────────────────── */
+  /* Section spacing */
   .section-pad {
     @apply py-20 md:py-28 lg:py-36;
   }
 
-  /* ── Section label ─────────────────────────────────────────── */
-  .section-label {
-    @apply text-gold-400 text-xs font-medium tracking-[0.25em] uppercase mb-4;
+  /* Micro-labels */
+  .micro-label {
+    @apply text-[10px] font-semibold tracking-micro uppercase;
   }
 
-  /* ── Divider line ──────────────────────────────────────────── */
-  .divider-gold {
-    @apply w-12 h-px bg-gold-400 mt-5;
+  /* Amber accent text */
+  .text-accent { @apply text-amber; }
+
+  /* ── Buttons ──────────────────────────────────────────────────────────── */
+
+  /* Primary dark pill */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 bg-obsidian text-white
+           px-7 py-3.5 text-xs font-semibold tracking-micro uppercase
+           transition-all duration-300 ease-elegant
+           hover:bg-amber hover:-translate-y-0.5 hover:shadow-lg
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber;
   }
 
-  /* ── Card hover lift ───────────────────────────────────────── */
+  /* Amber fill */
+  .btn-amber {
+    @apply inline-flex items-center gap-2 bg-amber text-white
+           px-7 py-3.5 text-xs font-semibold tracking-micro uppercase
+           transition-all duration-300 ease-elegant
+           hover:bg-amber-dark hover:-translate-y-0.5 hover:shadow-lg
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber;
+  }
+
+  /* Ghost/outline on dark backgrounds */
+  .btn-ghost-light {
+    @apply inline-flex items-center gap-2 border border-white/40 text-white
+           px-7 py-3.5 text-xs font-semibold tracking-micro uppercase
+           transition-all duration-300 ease-elegant
+           hover:bg-white hover:text-obsidian hover:-translate-y-0.5 hover:shadow-lg
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;
+  }
+
+  /* Ghost on light backgrounds */
+  .btn-ghost-dark {
+    @apply inline-flex items-center gap-2 border border-obsidian/30 text-obsidian
+           px-7 py-3.5 text-xs font-semibold tracking-micro uppercase
+           transition-all duration-300 ease-elegant
+           hover:bg-obsidian hover:text-white hover:-translate-y-0.5
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian;
+  }
+
+  /* Legacy aliases kept for other pages */
+  .btn-gold    { @apply btn-amber; }
+  .btn-outline { @apply btn-ghost-dark; }
+
+  /* Divider */
+  .divider-amber { @apply w-10 h-px bg-amber mt-4; }
+  .divider-gold  { @apply w-10 h-px bg-amber mt-4; }
+
+  /* Section label (legacy) */
+  .section-label { @apply micro-label text-amber mb-4 block; }
+
+  /* Card hover lift */
   .card-lift {
     @apply transition-transform duration-500 ease-elegant hover:-translate-y-1.5;
   }
 
-  /* ── Image overlay ─────────────────────────────────────────── */
+  /* Image overlay */
   .img-overlay {
-    @apply absolute inset-0 bg-navy-700/0 transition-all duration-500 group-hover:bg-navy-700/30;
+    @apply absolute inset-0 bg-obsidian/0 transition-all duration-500
+           group-hover:bg-obsidian/20;
   }
 }
 
-/* ── Scroll-reveal helper (JS adds .revealed) ──────────────── */
+/* ── Scroll-reveal ───────────────────────────────────────────────────────── */
 .reveal {
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 0.75s ease, transform 0.75s ease;
+  transition: opacity 0.75s cubic-bezier(0.25,0.46,0.45,0.94),
+              transform 0.75s cubic-bezier(0.25,0.46,0.45,0.94);
 }
 
 .reveal.revealed {
@@ -80,16 +134,20 @@
   transform: translateY(0);
 }
 
-/* ── Custom scrollbar ──────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
-}
+/* Delay helpers */
+.reveal-d1 { transition-delay: 80ms;  }
+.reveal-d2 { transition-delay: 160ms; }
+.reveal-d3 { transition-delay: 240ms; }
+.reveal-d4 { transition-delay: 320ms; }
+.reveal-d5 { transition-delay: 400ms; }
 
-::-webkit-scrollbar-track {
-  background: #FAF8F5;
-}
+/* ── Custom scrollbar ────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #F6F6F4; }
+::-webkit-scrollbar-thumb { background: #D98A1C; border-radius: 3px; }
 
-::-webkit-scrollbar-thumb {
-  background: #C4974A;
-  border-radius: 3px;
+/* ── Ornamental SVG background opacity helper ────────────────────────────── */
+.ornament-bg {
+  pointer-events: none;
+  user-select: none;
 }

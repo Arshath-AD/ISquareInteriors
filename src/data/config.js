@@ -1,31 +1,27 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Central business data & configuration
-// Replace placeholder values with real information when available.
+// Central business data & configuration  (retained + extended for new palette)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const BUSINESS = {
   name:      'I Square Spaces',
   tagline:   'Designing Spaces. Defining Lives.',
-  shortDesc: 'A professional interior design firm crafting elegant, functional spaces for homes and businesses.',
-  // ── Contact ─────────────────────────────────────────────────────────────
+  shortDesc: 'A professional interior design and training studio crafting elegant, functional spaces for homes and businesses across India.',
   phone:    '[PLACEHOLDER — Add phone number]',
   email:    '[PLACEHOLDER — Add email address]',
   address:  '[PLACEHOLDER — Add business address]',
-  whatsapp: null,   // Set to phone number string to enable WhatsApp button
-  // ── Social ───────────────────────────────────────────────────────────────
+  whatsapp: null,
   social: {
-    instagram: null,  // e.g. 'https://instagram.com/isquarespaces'
+    instagram: null,
     facebook:  null,
     youtube:   null,
     linkedin:  null,
   },
-  // ── SEO ──────────────────────────────────────────────────────────────────
   siteUrl: 'https://isquarespaces.com',
 };
 
 export const NAV_LINKS = [
   { label: 'Home',       path: '/' },
-  { label: 'About',      path: '/about' },
+  { label: 'About Us',   path: '/about' },
   { label: 'Services',   path: '/services' },
   { label: 'Projects',   path: '/projects' },
   { label: 'Training',   path: '/training' },
@@ -65,7 +61,7 @@ export const SERVICES = [
   {
     id: 'complete-home',
     title: 'Complete Home Interiors',
-    shortDesc: 'End-to-end interior solutions for new homes — from bare walls to a fully finished, move-in-ready home.',
+    shortDesc: 'End-to-end interior solutions for new homes — from bare walls to fully finished, move-in-ready.',
     icon: 'KeyRound',
     features: ['Comprehensive space design', 'All room coordination', 'Turnkey delivery', 'Single point of contact', 'Post-handover support'],
   },
@@ -80,7 +76,6 @@ export const PROJECTS = [
     year: '2024',
     description: 'A serene living space defined by clean lines, a restrained palette and carefully selected materials that prioritise calm and function.',
     tags: ['Living Room', 'Minimalist', 'Residential'],
-    // Replace with actual project images
     image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80&auto=format',
     featured: true,
   },
@@ -134,7 +129,7 @@ export const PROJECTS = [
     category: 'Commercial',
     location: '[Location]',
     year: '2023',
-    description: 'A boutique retail environment designed to enhance the brand experience and encourage exploration through thoughtful spatial sequencing.',
+    description: 'A boutique retail environment designed to enhance the brand experience through thoughtful spatial sequencing.',
     tags: ['Retail', 'Commercial', 'Boutique'],
     image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&q=80&auto=format',
     featured: false,
@@ -190,7 +185,7 @@ export const TRAINING_HIGHLIGHTS = [
 
 export const SITE_VISIT_STEPS = [
   { step: '01', title: 'Submit Your Request',   desc: 'Fill in a brief about your space, project scope and preferred dates.' },
-  { step: '02', title: 'Confirmation',          desc: 'Our team will contact you within 24 hours to confirm your site visit appointment.' },
-  { step: '03', title: 'Site Visit',            desc: 'A designer visits your space, takes measurements and discusses your requirements.' },
-  { step: '04', title: 'Free Quotation',        desc: 'You receive a detailed, transparent quotation within 48 hours of the site visit.' },
+  { step: '02', title: 'Confirmation',          desc: 'Our team will contact you within 24 hours to confirm your appointment.' },
+  { step: '03', title: 'Site Visit',            desc: 'A designer visits your space, takes measurements and discusses requirements.' },
+  { step: '04', title: 'Free Quotation',        desc: 'You receive a detailed, transparent quotation within 48 hours of the visit.' },
 ];
