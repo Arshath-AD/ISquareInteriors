@@ -22,9 +22,10 @@ export default function ProjectsPage() {
         subtitle="A portfolio of spaces designed, crafted and delivered — each one a reflection of a unique client brief."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Projects' }]}
         image="/Landscape/lans3.jpeg"
+        bottomFade="alabaster"
       />
 
-      <section className="section-pad bg-cream">
+      <section className="section-pad bg-alabaster">
         <div className="container-site">
           {/* Filter bar */}
           <div className="reveal flex flex-wrap gap-2 mb-12">
@@ -32,10 +33,10 @@ export default function ProjectsPage() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2 text-xs font-medium tracking-widest uppercase transition-all duration-300
+                className={`px-5 py-2.5 text-[11px] font-semibold tracking-micro uppercase transition-all duration-300
                   ${activeCategory === cat
-                    ? 'bg-navy-700 text-white'
-                    : 'border border-navy-700/30 text-navy-700 hover:border-navy-700'
+                    ? 'bg-obsidian text-white'
+                    : 'border border-obsidian/20 text-obsidian hover:border-obsidian'
                   }`}
               >
                 {cat}
@@ -53,7 +54,7 @@ export default function ProjectsPage() {
           </div>
 
           {filtered.length === 0 && (
-            <p className="text-center text-charcoal/50 py-20">No projects in this category yet.</p>
+            <p className="text-center text-stone py-20 text-sm">No projects in this category yet.</p>
           )}
         </div>
       </section>
@@ -62,12 +63,15 @@ export default function ProjectsPage() {
       <section className="bg-white py-20">
         <div className="container-site text-center reveal">
           <SectionHeading label="Your Project" title="Let Us Design Your Space" align="center" />
-          <p className="text-charcoal/60 max-w-md mx-auto mt-4 mb-8">
+          <p className="text-stone max-w-md mx-auto mt-4 mb-8 text-sm leading-relaxed">
             Every project in our portfolio started with a conversation. Yours can too.
           </p>
-          <Link to="/contact" className="btn-primary">
-            Start a Conversation <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Link to="/site-visit" className="btn-primary">
+              Book a Free Site Visit <ArrowRight size={14} />
+            </Link>
+            <Link to="/contact" className="btn-ghost-dark">Start a Conversation</Link>
+          </div>
         </div>
       </section>
     </>
