@@ -21,122 +21,172 @@ export default function Navbar() {
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
+  // Close mobile drawer on Escape or when resizing up to desktop breakpoint
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menuOpen]);
+
   /*
    * Always-on glass blur.
-   * - At top of hero (not scrolled, not menu-open): white/5 — almost transparent glass
-   * - Scrolled or on inner pages: white/90 — solid enough for readability
-   * We drop the separate `transparent` mode so the navbar always has the
-   * backdrop-filter glass treatment applied.
+   * - At top of any route (not scrolled, menu closed): dark frosted glass + white links
+   * - Scrolled: light frosted glass + charcoal links
+   * - Mobile menu open: solid obsidian header bar matching the full-screen drawer
    */
-  // White links at top of ANY route; switches to black once scrolled.
   const atHeroTop = !scrolled && !menuOpen;
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-elegant
-        backdrop-blur-lg border-b
-        ${atHeroTop
-          ? 'bg-black/20 border-white/10'
-          : 'bg-white/92 border-obsidian/8 shadow-sm'
-        }`}
-    >
-      <div className="container-site">
-        <div className="flex items-center justify-between h-[68px] md:h-[80px]">
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-elegant border-b
+          ${menuOpen
+            ? 'bg-[#121212] border-white/10'
+            : atHeroTop
+              ? 'bg-black/20 backdrop-blur-lg border-white/10'
+              : 'bg-white/92 backdrop-blur-lg border-obsidian/8 shadow-sm'
+          }`}
+      >
+        <div className="container-site">
+          <div className="flex items-center justify-between h-[68px] md:h-[80px]">
 
-          {/* ── Logo — overhangs bottom border unscrolled, tucks in when scrolled ── */}
-          <div className="flex-shrink-0 w-20 md:w-28 flex items-center">
-            <Link
-              to="/"
-              aria-label="I Square Spaces — Home"
-              className={`relative z-50 block flex-shrink-0 transition-all duration-300 ease-out
-                ${atHeroTop ? 'translate-y-1/3' : 'translate-y-0'}`}
-            >
-              <img
-                src="/logo.png"
-                alt="I Square Spaces"
-                className={`block object-contain object-left w-auto transition-all duration-300 ease-out
-                  ${atHeroTop ? 'h-20 md:h-28' : 'h-12 md:h-14'}`}
-                style={{ maxWidth: '160px' }}
-              />
-            </Link>
+            {/* ── Logo — overhangs bottom border unscrolled, tucks in when scrolled or menu open ── */}
+            <div className="flex-shrink-0 w-20 md:w-28 flex items-center">
+              <Link
+                to="/"
+                onClick={() => setMenuOpen(false)}
+                aria-label="I Square Spaces — Home"
+                className={`relative z-50 block flex-shrink-0 transition-all duration-300 ease-out
+                  ${atHeroTop ? 'translate-y-1/3' : 'translate-y-0'}`}
+              >
+                <img
+                  src="/logo.png"
+                  alt="I Square Spaces"
+                  className={`block object-contain object-left w-auto transition-all duration-300 ease-out
+                    ${atHeroTop ? 'h-20 md:h-28' : 'h-12 md:h-14'}`}
+                  style={{ maxWidth: '160px' }}
+                />
+              </Link>
+            </div>
+
+            {/* ── Desktop nav ── */}
+            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
+              {NAV_LINKS.map(({ label, path }) => (
+                <NavLink
+                  key={path}
+                  to={path}
+                  className={({ isActive }) =>
+                    `px-3.5 py-2 text-[11px] font-semibold tracking-micro uppercase
+                     transition-colors duration-200
+                     ${atHeroTop
+                       ? 'text-white/90 hover:text-white'
+                       : 'text-charcoal hover:text-amber'
+                     }
+                     ${isActive ? '!text-amber' : ''}`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+
+            {/* ── CTA + hamburger ── */}
+            <div className="flex items-center gap-3">
+              <Link
+                to="/site-visit"
+                className={`hidden lg:inline-flex items-center gap-1.5
+                  text-[11px] font-semibold tracking-micro uppercase
+                  px-5 py-2.5 transition-all duration-300
+                  ${atHeroTop
+                    ? 'bg-amber text-white hover:bg-amber-dark'
+                    : 'bg-obsidian text-white hover:bg-amber'
+                  }`}
+              >
+                Book Site Visit
+              </Link>
+              <button
+                type="button"
+                className={`lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 transition-colors
+                  ${menuOpen || atHeroTop ? 'text-white' : 'text-charcoal'}`}
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-navigation-drawer"
+              >
+                {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
+        </div>
+      </header>
 
-          {/* ── Desktop nav ── */}
-          <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
-            {NAV_LINKS.map(({ label, path }) => (
+      {/* ── Mobile full-screen overlay drawer ──
+          Rendered as a sibling of <header> so backdrop-blur-lg on <header>
+          cannot trap this `position: fixed` layer inside the 68px header box. */}
+      <div
+        id="mobile-navigation-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation menu"
+        aria-hidden={!menuOpen}
+        className={`lg:hidden fixed inset-0 z-40 bg-[#121212] overflow-y-auto
+          pt-[68px] md:pt-[80px]
+          transition-all duration-300 ease-out
+          ${menuOpen
+            ? 'opacity-100 translate-y-0 pointer-events-auto visible'
+            : 'opacity-0 -translate-y-2 pointer-events-none invisible'
+          }`}
+      >
+        <div className="min-h-full flex flex-col justify-between px-5 sm:px-8 pt-4 sm:pt-6 pb-6 sm:pb-10">
+          <nav className="flex flex-col" aria-label="Mobile navigation">
+            {NAV_LINKS.map(({ label, path }, i) => (
               <NavLink
                 key={path}
                 to={path}
+                onClick={() => setMenuOpen(false)}
+                style={{ transitionDelay: menuOpen ? `${i * 35}ms` : '0ms' }}
                 className={({ isActive }) =>
-                  `px-3.5 py-2 text-[11px] font-semibold tracking-micro uppercase
-                   transition-colors duration-200
-                   ${atHeroTop
-                     ? 'text-white/90 hover:text-white'
-                     : 'text-charcoal hover:text-amber'
-                   }
-                   ${isActive ? '!text-amber' : ''}`
+                  `min-h-[48px] sm:min-h-[52px] py-3 sm:py-3.5 flex items-center justify-between
+                   text-sm font-semibold tracking-micro uppercase
+                   border-b border-white/10 transition-colors duration-200
+                   ${isActive
+                     ? 'text-amber'
+                     : 'text-white/90 hover:text-amber'
+                   }`
                 }
               >
-                {label}
+                <span>{label}</span>
+                <span className="text-[10px] text-white/30 font-mono">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
               </NavLink>
             ))}
           </nav>
 
-          {/* ── CTA + hamburger ── */}
-          <div className="flex items-center gap-3">
+          <div className="pt-5 sm:pt-8">
             <Link
               to="/site-visit"
-              className={`hidden lg:inline-flex items-center gap-1.5
-                text-[11px] font-semibold tracking-micro uppercase
-                px-5 py-2.5 transition-all duration-300
-                ${atHeroTop
-                  ? 'bg-amber text-white hover:bg-amber-dark'
-                  : 'bg-obsidian text-white hover:bg-amber'
-                }`}
+              onClick={() => setMenuOpen(false)}
+              className="btn-amber w-full min-h-[48px] justify-center text-center"
             >
-              Book Site Visit
+              Book a Site Visit
             </Link>
-            <button
-              className={`lg:hidden p-2 transition-colors
-                ${atHeroTop ? 'text-white' : 'text-charcoal'}`}
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+            <p className="mt-3 sm:mt-4 text-center text-[11px] text-white/40 tracking-wide">
+              Free Site Visit · 48-Hour Quotation
+            </p>
           </div>
         </div>
       </div>
-
-      {/* ── Mobile full-screen drawer ── */}
-      <div
-        className={`lg:hidden fixed inset-0 top-[68px] md:top-[80px] z-40
-          transition-all duration-400 ease-elegant
-          ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-        style={{ background: '#121212' }}
-      >
-        <nav className="flex flex-col px-6 pt-8 pb-10" aria-label="Mobile navigation">
-          {NAV_LINKS.map(({ label, path }, i) => (
-            <NavLink
-              key={path}
-              to={path}
-              style={{ transitionDelay: menuOpen ? `${i * 40}ms` : '0ms' }}
-              className={({ isActive }) =>
-                `py-4 text-sm font-semibold tracking-micro uppercase
-                 border-b border-white/10 text-white/70
-                 transition-colors hover:text-amber
-                 ${isActive ? '!text-amber' : ''}`
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-          <Link to="/site-visit" className="mt-8 btn-amber text-center justify-center">
-            Book a Site Visit
-          </Link>
-        </nav>
-      </div>
-    </header>
+    </>
   );
 }

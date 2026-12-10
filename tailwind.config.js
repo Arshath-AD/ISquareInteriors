@@ -56,9 +56,9 @@ export default {
         serif:   ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {
-        'display-2xl': ['clamp(3rem,    7vw, 6rem)',   { lineHeight: '1.0',  letterSpacing: '-0.03em' }],
-        'display-xl':  ['clamp(2.5rem,  6vw, 5rem)',   { lineHeight: '1.05', letterSpacing: '-0.03em' }],
-        'display-lg':  ['clamp(2rem,    4.5vw, 3.75rem)', { lineHeight: '1.1',  letterSpacing: '-0.025em' }],
+        'display-2xl': ['clamp(2.5rem,  7vw, 6rem)',   { lineHeight: '1.0',  letterSpacing: '-0.03em' }],
+        'display-xl':  ['clamp(2rem,    6vw, 5rem)',   { lineHeight: '1.05', letterSpacing: '-0.03em' }],
+        'display-lg':  ['clamp(1.75rem, 4.5vw, 3.75rem)', { lineHeight: '1.1',  letterSpacing: '-0.025em' }],
         'display-md':  ['clamp(1.5rem,  3vw, 2.5rem)', { lineHeight: '1.15', letterSpacing: '-0.02em' }],
         'display-sm':  ['clamp(1.125rem,2vw, 1.5rem)', { lineHeight: '1.25', letterSpacing: '-0.01em' }],
       },

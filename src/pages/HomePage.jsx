@@ -31,7 +31,7 @@ function HeroSection() {
 
   return (
     <section
-      className="relative min-h-screen flex items-end overflow-hidden"
+      className="relative min-h-screen min-h-[100svh] flex items-end overflow-hidden"
       aria-label="Hero — I Square Spaces"
     >
       {/* Slides */}
@@ -45,13 +45,13 @@ function HeroSection() {
           <img
             src={s.src}
             alt={s.alt}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
             loading={i === 0 ? 'eager' : 'lazy'}
           />
-          {/* Gradient overlay — bottom-heavy editorial gradient */}
+          {/* Gradient overlay — stronger contrast over textured interiors on mobile & desktop */}
           <div
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(to top, rgba(18,18,18,0.92) 0%, rgba(18,18,18,0.45) 55%, rgba(18,18,18,0.15) 100%)' }}
+            style={{ background: 'linear-gradient(to top, rgba(18,18,18,0.94) 0%, rgba(18,18,18,0.68) 52%, rgba(18,18,18,0.34) 100%)' }}
           />
         </div>
       ))}
@@ -59,16 +59,16 @@ function HeroSection() {
       {/* Amber left accent strip */}
       <div className="absolute left-0 top-0 bottom-0 w-1 bg-amber z-20" />
 
-      {/* Content — anchored bottom-left */}
-      <div className="container-site relative z-20 pb-20 md:pb-28 pt-32 w-full">
+      {/* Content — anchored bottom-left with safe top clearance below overhanging mobile logo */}
+      <div className="container-site relative z-20 pb-12 sm:pb-24 md:pb-28 pt-32 sm:pt-36 w-full">
         <div className="max-w-3xl">
           {/* Micro-label */}
-          <p className="micro-label text-amber mb-5 tracking-micro">
+          <p className="micro-label text-amber mb-4 sm:mb-5 tracking-micro">
             Interior Design & Training Studio
           </p>
 
           {/* Headline — animates on slide change */}
-          <h1 key={current} className="font-display text-display-xl text-white leading-[1.05] animate-fade-up mb-5">
+          <h1 key={current} className="font-display text-display-xl text-white leading-[1.08] sm:leading-[1.05] animate-fade-up mb-4 sm:mb-5 break-words">
             {slide.headline.map((line, li) => (
               <span key={li} className="block">{line}</span>
             ))}
@@ -77,53 +77,60 @@ function HeroSection() {
           {/* Subline */}
           <p
             key={`sub-${current}`}
-            className="text-white/60 text-base md:text-lg leading-relaxed mb-9 max-w-lg animate-fade-in"
+            className="text-white/80 text-sm sm:text-base md:text-lg leading-relaxed mb-7 sm:mb-9 max-w-lg animate-fade-in"
           >
             {slide.sub}
           </p>
 
-          {/* CTAs */}
-          <div className="flex flex-wrap gap-3">
-            <Link to="/projects" className="btn-amber">
+          {/* CTAs — stacked vertically on mobile, inline on sm+ */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+            <Link to="/projects" className="btn-amber w-full sm:w-auto justify-center min-h-[48px]">
               View Our Work <ArrowRight size={14} />
             </Link>
-            <Link to="/site-visit" className="btn-ghost-light">
+            <Link to="/site-visit" className="btn-ghost-light w-full sm:w-auto justify-center min-h-[48px]">
               Book a Site Visit
             </Link>
           </div>
         </div>
 
-        {/* Bottom row — indicators + counter */}
-        <div className="flex items-center justify-between mt-14">
-          {/* Dot-line indicators */}
+        {/* Bottom row — indicators + prev/next */}
+        <div className="flex items-center justify-between gap-4 mt-8 sm:mt-14">
+          {/* Dot-line indicators (padded vertically for comfortable touch tap target) */}
           <div className="flex items-center gap-2">
             {HERO_IMAGES.map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => goto(i)}
                 aria-label={`Go to slide ${i + 1}`}
-                className={`block transition-all duration-500 rounded-none ${
-                  i === current
-                    ? 'w-10 h-0.5 bg-amber'
-                    : 'w-4 h-0.5 bg-white/30 hover:bg-white/60'
-                }`}
-              />
+                className="py-3 flex items-center"
+              >
+                <span
+                  className={`block transition-all duration-500 rounded-none ${
+                    i === current
+                      ? 'w-10 h-0.5 bg-amber'
+                      : 'w-4 h-0.5 bg-white/35 hover:bg-white/65'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 
           {/* Prev / Next */}
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={prev}
               aria-label="Previous slide"
-              className="w-9 h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300"
+              className="w-11 h-11 sm:w-9 sm:h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300"
             >
               <ArrowLeft size={15} />
             </button>
             <button
+              type="button"
               onClick={next}
               aria-label="Next slide"
-              className="w-9 h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300"
+              className="w-11 h-11 sm:w-9 sm:h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300"
             >
               <ArrowRight size={15} />
             </button>
@@ -131,8 +138,8 @@ function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll cue */}
-      <div className="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-white/40">
+      {/* Scroll cue — desktop/tablet only so it never crowds mobile carousel controls */}
+      <div className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-1 text-white/40">
         <div className="w-px h-10 bg-gradient-to-b from-transparent to-white/40" />
         <ChevronDown size={14} className="animate-bounce" />
       </div>
@@ -291,7 +298,7 @@ function FeaturedProjectsSection() {
                 style={{ transitionDelay: `${i * 80}ms` }}
               >
                 <Link to={`/projects/${project.id}`} className="block">
-                  <div className={`relative overflow-hidden ${isWide ? 'aspect-[16/7]' : 'aspect-[4/3]'}`}>
+                  <div className={`relative overflow-hidden ${isWide ? 'aspect-[4/3] sm:aspect-[16/8] md:aspect-[16/7]' : 'aspect-[4/3]'}`}>
                     <img
                       src={project.image}
                       alt={project.title}
@@ -308,7 +315,7 @@ function FeaturedProjectsSection() {
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
 
                     {/* Meta — always visible at bottom */}
-                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+                    <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 md:p-8">
                       <div className="flex items-end justify-between gap-4">
                         <div>
                           <p className="micro-label text-amber mb-2">{project.style} · {project.category}</p>
@@ -469,7 +476,7 @@ function WorkflowSection() {
         <div className="reveal max-w-2xl mx-auto">
           {/* Visual step display */}
           <div
-            className="relative bg-obsidian p-10 md:p-14 mb-8 overflow-hidden"
+            className="relative bg-obsidian p-6 sm:p-10 md:p-14 mb-8 overflow-hidden"
             style={{ minHeight: '220px' }}
           >
             {/* Step number ornament */}
@@ -499,33 +506,40 @@ function WorkflowSection() {
           {/* Controls */}
           <div className="flex items-center justify-center gap-4">
             <button
+              type="button"
               onClick={prev}
               aria-label="Previous step"
-              className="w-10 h-10 border border-obsidian/20 flex items-center justify-center hover:bg-obsidian hover:text-white hover:border-obsidian transition-all duration-300"
+              className="w-11 h-11 sm:w-10 sm:h-10 border border-obsidian/20 flex items-center justify-center hover:bg-obsidian hover:text-white hover:border-obsidian transition-all duration-300"
             >
               <ArrowLeft size={16} />
             </button>
 
             {/* Dot pagination */}
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               {PROCESS_STEPS.map((_, i) => (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => setActiveStep(i)}
                   aria-label={`Go to step ${i + 1}`}
-                  className={`rounded-full transition-all duration-300 ${
-                    i === activeStep
-                      ? 'w-6 h-2 bg-amber'
-                      : 'w-2 h-2 bg-obsidian/15 hover:bg-obsidian/30'
-                  }`}
-                />
+                  className="p-1.5 flex items-center justify-center"
+                >
+                  <span
+                    className={`block rounded-full transition-all duration-300 ${
+                      i === activeStep
+                        ? 'w-6 h-2 bg-amber'
+                        : 'w-2 h-2 bg-obsidian/15 hover:bg-obsidian/30'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 
             <button
+              type="button"
               onClick={next}
               aria-label="Next step"
-              className="w-10 h-10 border border-obsidian/20 flex items-center justify-center hover:bg-obsidian hover:text-white hover:border-obsidian transition-all duration-300"
+              className="w-11 h-11 sm:w-10 sm:h-10 border border-obsidian/20 flex items-center justify-center hover:bg-obsidian hover:text-white hover:border-obsidian transition-all duration-300"
             >
               <ArrowRight size={16} />
             </button>
@@ -672,9 +686,9 @@ function AccordionItem({ item, isOpen, onToggle }) {
         </div>
       </button>
       <div
-        className={`overflow-hidden transition-all duration-400 ease-elegant ${isOpen ? 'max-h-56 pb-5' : 'max-h-0'}`}
+        className={`overflow-hidden transition-all duration-400 ease-elegant ${isOpen ? 'max-h-96 pb-5' : 'max-h-0'}`}
       >
-        <p className="text-sm text-white/50 leading-relaxed pl-14">
+        <p className="text-sm text-white/50 leading-relaxed pl-0 sm:pl-10">
           {item.answer}
         </p>
       </div>
@@ -691,11 +705,11 @@ function PartnersFaqSection() {
         {/* Partners strip */}
         <div className="reveal mb-16 md:mb-20">
           <span className="micro-label text-amber block mb-8 text-center">• Featured Partners</span>
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-0 border border-white/8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-0 border-t border-l border-white/8">
             {PARTNERS.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-center py-5 px-4 border-r border-white/8 last:border-r-0 hover:bg-white/5 transition-colors duration-300"
+                className="flex items-center justify-center py-5 px-4 border-r border-b border-white/8 hover:bg-white/5 transition-colors duration-300"
               >
                 <span className="font-display font-bold text-white/30 text-xs md:text-sm tracking-wide hover:text-white/60 transition-colors duration-300 text-center">
                   {p.name}
@@ -769,11 +783,11 @@ function CtaBanner() {
         <p className="text-stone text-sm leading-relaxed max-w-md mx-auto mb-9">
           Let's begin with a conversation. Book a free site visit and receive a detailed quotation within 48 hours — no obligation.
         </p>
-        <div className="flex flex-wrap gap-3 justify-center">
-          <Link to="/site-visit" className="btn-primary">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 justify-center">
+          <Link to="/site-visit" className="btn-primary w-full sm:w-auto justify-center min-h-[48px]">
             Book a Site Visit <ArrowRight size={14} />
           </Link>
-          <Link to="/contact" className="btn-ghost-dark">
+          <Link to="/contact" className="btn-ghost-dark w-full sm:w-auto justify-center min-h-[48px]">
             Contact Us
           </Link>
         </div>
