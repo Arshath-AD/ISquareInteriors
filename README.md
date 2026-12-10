@@ -400,7 +400,6 @@ GitHub: [@Arshath-AD](https://github.com/Arshath-AD)
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Lucide](https://lucide.dev/)
 - [Nodemailer](https://nodemailer.com/)
-- [Unsplash](https://unsplash.com/) — Photography and visual assets used in the website.
 
 ---
 
