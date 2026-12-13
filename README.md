@@ -64,17 +64,28 @@ Beyond the frontend experience, the application includes a custom Node.js backen
 ```text
 ISquareInteriors/
 │
+├── api/
+│   ├── health.js
+│   └── site-visit.js
+│
 ├── public/
+│   ├── images/
+│   │   ├── bedroom/
+│   │   ├── kitchen/
+│   │   └── living-room/
 │   ├── logo.png
-│   └── Landscape/
+│   ├── robots.txt
+│   └── sitemap.xml
 │
 ├── src/
 │   ├── components/
-│   │   ├── Navbar.jsx
 │   │   ├── Footer.jsx
+│   │   ├── Navbar.jsx
 │   │   ├── PageHero.jsx
 │   │   ├── ProjectCard.jsx
-│   │   └── SiteVisitForm.jsx
+│   │   ├── SectionHeading.jsx
+│   │   ├── SiteVisitForm.jsx
+│   │   └── SocialIcon.jsx
 │   │
 │   ├── pages/
 │   │   ├── HomePage.jsx
@@ -84,18 +95,22 @@ ISquareInteriors/
 │   │   ├── ProjectDetailPage.jsx
 │   │   ├── TrainingPage.jsx
 │   │   ├── SiteVisitPage.jsx
-│   │   └── ContactPage.jsx
+│   │   ├── ContactPage.jsx
+│   │   └── NotFoundPage.jsx
 │   │
 │   ├── data/
 │   │   ├── config.js
+│   │   ├── images.js
 │   │   └── siteVisitOptions.js
 │   │
 │   ├── hooks/
+│   │   └── useScrollReveal.js
 │   │
 │   ├── utils/
 │   │   └── siteVisitValidation.js
 │   │
 │   ├── layouts/
+│   │   └── RootLayout.jsx
 │   │
 │   ├── App.jsx
 │   ├── main.jsx
@@ -113,10 +128,12 @@ ISquareInteriors/
 │   │   └── duplicateGuard.js
 │   │
 │   ├── tests/
+│   │   └── siteVisit.test.js
 │   │
 │   └── index.js
 │
 ├── index.html
+├── vercel.json
 ├── vite.config.js
 ├── tailwind.config.js
 ├── postcss.config.js
@@ -256,13 +273,18 @@ ADMIN_EMAIL=your-receiving-email@gmail.com
 # Security Configuration
 ALLOWED_ORIGIN=http://localhost:5173
 TRUST_PROXY=false
+
+# Public Frontend Configuration (VITE_* variables are inlined into browser bundles — never put secrets here)
+VITE_PRIMARY_PHONE=
+VITE_SECONDARY_PHONE=
+VITE_TRAINING_FORM_URL=https://forms.gle/jysxr29q4xmNGHkc9
 ```
 
 **Important:**
 
 - Use a Gmail App Password for SMTP authentication rather than your regular Gmail password.
-- Keep `.env` private.
-- Never commit SMTP credentials or other secrets to GitHub.
+- Keep `.env` private and never commit SMTP credentials or other secrets to GitHub.
+- Any variable prefixed with `VITE_` (such as `VITE_PRIMARY_PHONE`, `VITE_SECONDARY_PHONE`, and `VITE_TRAINING_FORM_URL`) is embedded into the public browser JavaScript bundle during `vite build` and is readable by visitors — never place API keys, passwords, or private secrets in `VITE_` variables.
 - Configure the correct allowed origin when deploying the application.
 
 ### 5. Run the Development Server
@@ -359,11 +381,23 @@ The current implementation does not include:
 - Appointment management functionality.
 - Centralised booking history.
 
-Booking requests are delivered through email rather than stored in a database.
+Booking requests are delivered directly through email rather than stored in a database.
 
-Rate-limiting and duplicate-protection state is maintained in memory, so it resets when the server restarts.
+Rate-limiting and duplicate-protection state is maintained in process memory as a **best-effort safeguard**: it blocks rapid double-clicks and burst retries within a running instance, **but resets on server restarts/cold starts and is not shared globally across parallel serverless instances on Vercel**.
 
-These are deliberate scope considerations for the current version and potential areas for future development.
+For local standalone servers (`npm start`), set `TRUST_PROXY=true` only when behind a trusted reverse proxy. On Vercel (`VERCEL=1`), proxy headers are trusted automatically unless `TRUST_PROXY=false` is explicitly set.
+
+These are deliberate cost-free scope choices for the initial deployment and potential areas for future enhancement.
+
+---
+
+## Vercel Deployment
+
+The project is pre-configured for **Vercel** via [`vercel.json`](vercel.json) and serverless API handlers in [`api/`](api/):
+
+- Static Vite build output (`dist/`) with SPA fallback rewrites excluding `/api/*` so all client routes reload cleanly without 404 errors.
+- Node.js serverless endpoints at [`api/health.js`](api/health.js) and [`api/site-visit.js`](api/site-visit.js) sharing validation, email templating, and Nodemailer delivery with [`server/`](server/).
+- Configure server-only secrets (`SMTP_HOST`, `SMTP_PORT`, `SMTP_EMAIL`, `SMTP_PASSWORD`, `ADMIN_EMAIL`, `ALLOWED_ORIGIN`) and public frontend variables (`VITE_PRIMARY_PHONE`, `VITE_SECONDARY_PHONE`, `VITE_TRAINING_FORM_URL`) inside **Vercel Project Settings -> Environment Variables**. Variables prefixed with `VITE_` are compiled into client-side assets and exposed in the browser, so they must never contain private credentials.
 
 ---
 

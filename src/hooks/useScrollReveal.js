@@ -4,10 +4,15 @@ import { useEffect } from 'react';
  * Lightweight scroll-reveal hook.
  * Adds `.revealed` class to elements with `.reveal` when they enter the viewport.
  */
-export function useScrollReveal() {
+export function useScrollReveal(refreshKey = '') {
   useEffect(() => {
     const els = document.querySelectorAll('.reveal');
     if (!els.length) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('revealed'));
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -18,10 +23,14 @@ export function useScrollReveal() {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
-    els.forEach((el) => observer.observe(el));
+    els.forEach((el) => {
+      if (!el.classList.contains('revealed')) {
+        observer.observe(el);
+      }
+    });
     return () => observer.disconnect();
-  });
+  }, [refreshKey]);
 }

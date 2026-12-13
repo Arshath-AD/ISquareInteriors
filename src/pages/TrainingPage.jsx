@@ -1,14 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, GraduationCap, Clock, Users, BookOpen, Star, Zap, Monitor } from 'lucide-react';
-import { TRAINING_HIGHLIGHTS } from '../data/config';
+import { TRAINING_HIGHLIGHTS, getTrainingFormUrl } from '../data/config';
+import { PAGE_IMAGES } from '../data/images';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
-// ── Training page images (centralised — swap for ImageKit URLs)
-const IMG = {
-  hero: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1600&q=80&auto=format',
-  studio: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&q=75&auto=format',
-  sketch: 'https://images.unsplash.com/photo-1503174971373-b1f69850bded?w=900&q=75&auto=format',
-};
+const IMG = PAGE_IMAGES.training;
 
 const MODULES = [
   { icon: BookOpen, title: 'Design Fundamentals', desc: 'Space planning, colour theory, materials science and architectural drawing from first principles.' },
@@ -18,10 +14,10 @@ const MODULES = [
 ];
 
 const PROGRAM_STATS = [
-  { value: '6+', label: 'Months Duration' },
+  { value: '60', label: 'Days Training' },
   { value: '30+', label: 'Live Projects' },
-  { value: '100%', label: 'Placement Support' },
-  { value: '8+', label: 'Years Experience' },
+  { value: '100%', label: 'Placements' },
+  { value: '5+', label: 'Years Experience' },
 ];
 
 const WHY_ITEMS = [
@@ -32,6 +28,7 @@ const WHY_ITEMS = [
 
 export default function TrainingPage() {
   useScrollReveal();
+  const trainingFormUrl = getTrainingFormUrl();
 
   return (
     <>
@@ -46,7 +43,7 @@ export default function TrainingPage() {
         <div className="absolute inset-0">
           <img
             src={IMG.hero}
-            alt="I Square Spaces interior design training"
+            alt="Modern fluted interior work showcased by I Square Spaces design studio"
             className="w-full h-full object-cover"
             loading="eager"
           />
@@ -73,13 +70,20 @@ export default function TrainingPage() {
               <h1 className="font-display text-display-xl font-bold text-white leading-[1.02] tracking-tight mb-6">
                 Turn Your Passion<br />Into a Career.
               </h1>
-              <p className="text-white/60 text-base leading-relaxed mb-8 max-w-md">
+              <p className="text-white/80 text-base leading-relaxed mb-8 max-w-md">
                 Industry-ready training by practising designers. Real projects. Real studio. Real career outcomes.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link to="https://forms.gle/cAK6cUcBnzJcELyh7" className="btn-amber">
-                  Apply Now <ArrowRight size={14} />
-                </Link>
+                {trainingFormUrl && (
+                  <a
+                    href={trainingFormUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-amber"
+                  >
+                    Apply Now <ArrowRight size={14} />
+                  </a>
+                )}
                 <a href="#programme" className="btn-ghost-light">
                   Explore Programme
                 </a>
@@ -91,7 +95,7 @@ export default function TrainingPage() {
               {PROGRAM_STATS.map(({ value, label }) => (
                 <div key={label} className="border border-white/15 bg-white/5 backdrop-blur-sm p-5">
                   <p className="font-display text-3xl font-bold text-amber mb-1">{value}</p>
-                  <p className="micro-label text-white/40">{label}</p>
+                  <p className="micro-label text-white/70">{label}</p>
                 </div>
               ))}
             </div>
@@ -100,7 +104,7 @@ export default function TrainingPage() {
           {/* Scroll cue */}
           <div className="flex items-center gap-3 mt-14">
             <div className="w-px h-8 bg-white/20" />
-            <span className="micro-label text-white/30">Scroll to explore</span>
+            <span className="micro-label text-white/60">Scroll to explore</span>
           </div>
         </div>
       </section>
@@ -137,7 +141,7 @@ export default function TrainingPage() {
               <div className="relative overflow-hidden aspect-[4/3]">
                 <img
                   src={IMG.studio}
-                  alt="Training studio environment at I Square Spaces"
+                  alt="Completed two-tone modular kitchen built by I Square Spaces"
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
@@ -177,7 +181,7 @@ export default function TrainingPage() {
                   <Icon size={18} className="text-amber group-hover:text-white transition-colors duration-300" />
                 </div>
                 <h3 className="font-display font-bold text-sm text-white mb-2">{title}</h3>
-                <p className="text-xs text-white/45 leading-relaxed">{desc}</p>
+                <p className="text-xs text-white/70 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -192,8 +196,8 @@ export default function TrainingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="reveal relative overflow-hidden aspect-[4/3]">
               <img
-                src={IMG.sketch}
-                alt="Designer sketching interiors at I Square Spaces"
+                src={IMG.detail}
+                alt="Custom lit bedroom wardrobe craftsmanship at I Square Spaces"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
@@ -250,30 +254,37 @@ export default function TrainingPage() {
 
         <div className="container-site relative z-10">
           <div className="max-w-2xl reveal">
-            <span className="micro-label text-white/70 block mb-4">• Enrol Now · Batch Open</span>
+            <span className="micro-label text-white/90 block mb-4">• Enrol Now · Batch Open</span>
             <h2 className="font-display text-display-lg font-bold text-white leading-tight tracking-tight mb-5">
               Begin Your Design Career Today.
             </h2>
-            <p className="text-white/80 text-sm leading-relaxed mb-8 max-w-lg">
-              Applications for the upcoming batch are now open. Seats are limited — reach out to us directly and a member of our team will share batch dates, fees and eligibility criteria within 24 hours.
+            <p className="text-white/95 text-sm leading-relaxed mb-8 max-w-lg">
+              {trainingFormUrl
+                ? 'Applications for the upcoming batch are now open. Submit the official application form and our studio team will share upcoming batch dates, fees, and eligibility details within 24 hours.'
+                : 'Enquiries for the upcoming batch are open. Reach out to our studio team directly and we will share upcoming batch dates, fees, and eligibility details within 24 hours.'}
             </p>
             <div className="flex flex-wrap gap-3">
+              {trainingFormUrl && (
+                <a
+                  href={trainingFormUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-obsidian text-white px-7 py-3.5 text-xs font-semibold tracking-micro uppercase transition-all duration-300 hover:bg-white hover:text-obsidian focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Apply Now <ArrowRight size={14} />
+                </a>
+              )}
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 bg-obsidian text-white px-7 py-3.5 text-xs font-semibold tracking-micro uppercase transition-all duration-300 hover:bg-white hover:text-obsidian"
+                className={
+                  trainingFormUrl
+                    ? 'inline-flex items-center gap-2 border border-white/60 text-white px-7 py-3.5 text-xs font-semibold tracking-micro uppercase transition-all duration-300 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+                    : 'inline-flex items-center gap-2 bg-obsidian text-white px-7 py-3.5 text-xs font-semibold tracking-micro uppercase transition-all duration-300 hover:bg-white hover:text-obsidian focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+                }
               >
-                Apply Now <ArrowRight size={14} />
+                {trainingFormUrl ? 'Ask a Question' : 'Contact Studio'}
               </Link>
-              <a
-                href="#programme"
-                className="inline-flex items-center gap-2 border border-white/40 text-white px-7 py-3.5 text-xs font-semibold tracking-micro uppercase transition-all duration-300 hover:bg-white/10"
-              >
-                View Programme
-              </a>
             </div>
-            <p className="text-white/40 text-xs mt-5 italic">
-              Online application form coming soon. Contact us in the meantime.
-            </p>
           </div>
         </div>
       </section>

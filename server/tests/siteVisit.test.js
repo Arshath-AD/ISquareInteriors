@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { createServer as createNetServer } from 'node:net';
 import { describe, it } from 'node:test';
 
-import { createApp } from '../index.js';
+import healthHandler from '../../api/health.js';
+import siteVisitHandler from '../../api/site-visit.js';
+import { createApiHandler, createApp } from '../index.js';
 import { createDuplicateGuard } from '../utils/duplicateGuard.js';
 import { escapeHtml, formatBookingEmail } from '../utils/emailTemplate.js';
 import { getSmtpConfig } from '../utils/env.js';
 import { createMailer } from '../utils/mailer.js';
-import { createRateLimiter } from '../utils/rateLimit.js';
+import { createRateLimiter, extractClientIp } from '../utils/rateLimit.js';
 import { addDaysIsoDate, getTodayIsoDate, validateSiteVisitPayload } from '../../src/utils/siteVisitValidation.js';
+import { getTrainingFormUrl } from '../../src/data/config.js';
 
 function makeValidPayload(overrides = {}) {
   const futureDate = addDaysIsoDate(getTodayIsoDate(), 3);
@@ -114,6 +118,12 @@ describe('Site Visit Validation & Sanitization', () => {
     );
     assert.equal(spamRes.valid, false);
     assert.equal(spamRes.isSpam, true);
+
+    const dupWorkTypes = validateSiteVisitPayload(
+      makeValidPayload({ interiorWorkTypes: ['Modular Kitchen', 'Modular Kitchen'] }),
+    );
+    assert.equal(dupWorkTypes.valid, true);
+    assert.deepEqual(dupWorkTypes.data.interiorWorkTypes, ['Modular Kitchen']);
   });
 });
 
@@ -509,5 +519,183 @@ describe('Site Visit HTTP API Integration', () => {
       await server.close();
       await new Promise((resolve) => smtpSink.close(resolve));
     }
+  });
+});
+
+function createMockServerlessRes() {
+  const headers = new Map();
+  let statusCode = 200;
+  let rawBody = '';
+  let ended = false;
+
+  return {
+    setHeader(name, value) {
+      headers.set(name.toLowerCase(), value);
+    },
+    writeHead(code, extraHeaders = {}) {
+      statusCode = code;
+      for (const [k, v] of Object.entries(extraHeaders)) {
+        headers.set(k.toLowerCase(), v);
+      }
+    },
+    end(chunk = '') {
+      if (chunk) rawBody += String(chunk);
+      ended = true;
+    },
+    get statusCode() {
+      return statusCode;
+    },
+    get headers() {
+      return headers;
+    },
+    get ended() {
+      return ended;
+    },
+    json() {
+      return rawBody ? JSON.parse(rawBody) : null;
+    },
+  };
+}
+
+describe('Vercel Serverless Runtime Compatibility', () => {
+  it('supports pre-parsed req.body, thrown JSON getter errors, and already-ended streams', async () => {
+    const sentEmails = [];
+    const mailer = createMailer({
+      getConfig: () =>
+        getSmtpConfig({
+          SMTP_HOST: 'smtp.gmail.com',
+          SMTP_PORT: '587',
+          SMTP_EMAIL: 'studio@gmail.com',
+          SMTP_PASSWORD: 'secret-app-password',
+          ADMIN_EMAIL: 'admin@gmail.com',
+        }),
+      transportFactory: () => ({
+        async sendMail(mail) {
+          sentEmails.push(mail);
+          return { messageId: '<vercel-test@gmail.com>' };
+        },
+      }),
+    });
+
+    const apiHandler = createApiHandler({
+      mailer,
+      rateLimiter: createRateLimiter({ maxRequests: 1 }),
+      duplicateGuard: createDuplicateGuard({ ttlMs: 60_000 }),
+      trustProxy: true,
+      logger: { info() {}, warn() {}, error() {} },
+    });
+
+    // 1. Pre-parsed object body on drained stream + proxy IP + same-host CORS
+    const req1 = Object.assign(new EventEmitter(), {
+      method: 'POST',
+      url: '/api/site-visit',
+      readableEnded: true,
+      headers: {
+        'content-type': 'application/json',
+        host: 'isquarespaces-preview.vercel.app',
+        origin: 'https://isquarespaces-preview.vercel.app',
+        'x-vercel-forwarded-for': '203.0.113.10',
+      },
+      body: makeValidPayload(),
+    });
+    const res1 = createMockServerlessRes();
+    await apiHandler(req1, res1, '/api/site-visit');
+    assert.equal(res1.statusCode, 201);
+    assert.equal(sentEmails.length, 1);
+    assert.equal(res1.headers.get('access-control-allow-origin'), 'https://isquarespaces-preview.vercel.app');
+
+    // 2. Different client IP via x-forwarded-for is not blocked by IP #1's rate limit
+    const req2 = Object.assign(new EventEmitter(), {
+      method: 'POST',
+      url: '/api/site-visit',
+      readableEnded: true,
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '198.51.100.22, 10.0.0.1',
+      },
+      body: makeValidPayload({ email: 'second@example.com' }),
+    });
+    const res2 = createMockServerlessRes();
+    await apiHandler(req2, res2, '/api/site-visit');
+    assert.equal(res2.statusCode, 201);
+    assert.equal(sentEmails.length, 2);
+
+    // 3. Throwing Vercel req.body getter returns 400 rather than 500
+    const badGetterReq = Object.assign(new EventEmitter(), {
+      method: 'POST',
+      url: '/api/site-visit',
+      readableEnded: true,
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '198.51.100.99',
+      },
+    });
+    Object.defineProperty(badGetterReq, 'body', {
+      enumerable: true,
+      get() {
+        throw new Error('Invalid JSON');
+      },
+    });
+    const res3 = createMockServerlessRes();
+    await apiHandler(badGetterReq, res3, '/api/site-visit');
+    assert.equal(res3.statusCode, 400);
+
+    // 4. Empty already-ended stream returns 400 immediately without hanging
+    const emptyEndedReq = Object.assign(new EventEmitter(), {
+      method: 'POST',
+      url: '/api/site-visit',
+      readableEnded: true,
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '198.51.100.100',
+      },
+    });
+    const res4 = createMockServerlessRes();
+    await apiHandler(emptyEndedReq, res4, '/api/site-visit');
+    assert.equal(res4.statusCode, 400);
+  });
+
+  it('exposes working Vercel entrypoints /api/health and /api/site-visit plus proxy IP extraction', async () => {
+    const ip = extractClientIp(
+      {
+        headers: { 'x-forwarded-for': '::ffff:203.0.113.55, 10.0.0.2' },
+        socket: {},
+      },
+      { trustProxy: true },
+    );
+    assert.equal(ip, '203.0.113.55');
+
+    const healthReq = Object.assign(new EventEmitter(), {
+      method: 'GET',
+      url: '/api/health',
+      headers: {},
+    });
+    const healthRes = createMockServerlessRes();
+    await healthHandler(healthReq, healthRes);
+    assert.equal(healthRes.statusCode, 200);
+    assert.equal(healthRes.json().ok, true);
+
+    const methodReq = Object.assign(new EventEmitter(), {
+      method: 'GET',
+      url: '/api/site-visit',
+      headers: {},
+    });
+    const methodRes = createMockServerlessRes();
+    await siteVisitHandler(methodReq, methodRes);
+    assert.equal(methodRes.statusCode, 405);
+  });
+});
+
+describe('Public Business & Training Configuration', () => {
+  it('validates VITE_TRAINING_FORM_URL and safely falls back to null when missing or invalid', () => {
+    assert.equal(getTrainingFormUrl(undefined), null);
+    assert.equal(getTrainingFormUrl(''), null);
+    assert.equal(getTrainingFormUrl('   '), null);
+    assert.equal(getTrainingFormUrl('not-a-valid-url'), null);
+    assert.equal(getTrainingFormUrl('javascript:alert(1)'), null);
+    assert.equal(
+      getTrainingFormUrl('  https://forms.gle/jysxr29q4xmNGHkc9  '),
+      'https://forms.gle/jysxr29q4xmNGHkc9',
+    );
   });
 });

@@ -34,7 +34,7 @@ export default function PageHero({
     <section
       className={`relative flex items-end overflow-hidden
         ${compact ? 'min-h-[48vh]' : 'min-h-[60vh]'}`}
-      role="banner"
+      aria-label={title}
     >
       {/* ── Background image with layered scrim ── */}
       <div className="absolute inset-0">
@@ -66,16 +66,16 @@ export default function PageHero({
         {/* Breadcrumb */}
         {breadcrumb && (
           <nav aria-label="Breadcrumb" className="mb-5">
-            <ol className="flex items-center flex-wrap gap-1.5 micro-label text-white/40">
+            <ol className="flex items-center flex-wrap gap-1.5 micro-label text-white/65">
               {breadcrumb.map((crumb, i) => (
                 <li key={i} className="flex items-center gap-1.5">
-                  {i > 0 && <ChevronRight size={10} className="text-white/30" />}
+                  {i > 0 && <ChevronRight size={10} className="text-white/45" />}
                   {crumb.path ? (
                     <Link to={crumb.path} className="hover:text-amber transition-colors">
                       {crumb.label}
                     </Link>
                   ) : (
-                    <span className="text-white/70">{crumb.label}</span>
+                    <span className="text-white/90">{crumb.label}</span>
                   )}
                 </li>
               ))}
@@ -87,7 +87,7 @@ export default function PageHero({
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-4 text-white/60 text-sm md:text-base leading-relaxed max-w-xl">
+          <p className="mt-4 text-white/75 text-sm md:text-base leading-relaxed max-w-xl">
             {subtitle}
           </p>
         )}

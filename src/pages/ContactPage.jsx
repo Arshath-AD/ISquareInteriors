@@ -1,34 +1,47 @@
-import { Phone, Mail, MapPin, MessageCircle, Share2, Globe, Rss, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 import PageHero from '../components/PageHero';
 import SectionHeading from '../components/SectionHeading';
-import { BUSINESS } from '../data/config';
+import SocialIcon from '../components/SocialIcon';
+import {
+  BUSINESS,
+  getActiveSocials,
+  getBusinessAddress,
+  getBusinessEmail,
+  getBusinessPhones,
+  hasConfiguredText,
+} from '../data/config';
+import { PAGE_IMAGES } from '../data/images';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 
-const SOCIAL = [
-  { key: 'instagram', icon: Share2,       label: 'Instagram' },
-  { key: 'facebook',  icon: Globe,        label: 'Facebook'  },
-  { key: 'youtube',   icon: Rss,          label: 'YouTube'   },
-  { key: 'linkedin',  icon: ExternalLink, label: 'LinkedIn'  },
-];
-
-function ContactItem({ icon: Icon, label, value, href }) {
+function ContactItem({ icon: Icon, label, value, href, hint }) {
   const content = (
-    <div className="flex items-start gap-4">
+    <div className="flex items-start gap-4 py-1">
       <div className="w-11 h-11 border border-amber flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-amber transition-colors duration-300">
         <Icon size={18} className="text-amber group-hover:text-white transition-colors duration-300" />
       </div>
-      <div>
+      <div className="min-w-0">
         <p className="micro-label text-amber mb-1">{label}</p>
-        <p className="text-obsidian font-medium text-sm leading-relaxed">{value}</p>
+        <p className="text-obsidian font-medium text-sm leading-relaxed break-all sm:break-normal">
+          {value}
+        </p>
+        {hint && <p className="text-xs text-stone mt-0.5">{hint}</p>}
       </div>
     </div>
   );
 
   if (href) {
     return (
-      <a href={href} className="group block hover:opacity-90 transition-opacity">
+      <a
+        href={href}
+        className="group block min-h-[44px] hover:opacity-90 transition-opacity"
+      >
         {content}
       </a>
     );
@@ -39,10 +52,11 @@ function ContactItem({ icon: Icon, label, value, href }) {
 export default function ContactPage() {
   useScrollReveal();
 
-  const hasPhone   = BUSINESS.phone   !== '[PLACEHOLDER — Add phone number]';
-  const hasEmail   = BUSINESS.email   !== '[PLACEHOLDER — Add email address]';
-  const hasAddress = BUSINESS.address !== '[PLACEHOLDER — Add business address]';
-  const activeSocials = SOCIAL.filter(({ key }) => BUSINESS.social[key]);
+  const phones = getBusinessPhones();
+  const email = getBusinessEmail();
+  const address = getBusinessAddress();
+  const activeSocials = getActiveSocials();
+  const hasWhatsapp = hasConfiguredText(BUSINESS.whatsapp);
 
   return (
     <>
@@ -50,22 +64,49 @@ export default function ContactPage() {
         title="Contact Us"
         subtitle="We'd love to hear about your project. Get in touch and let's start a conversation."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Contact' }]}
-        image="/Landscape/lans2.jpeg"
+        image={PAGE_IMAGES.contactHero}
         bottomFade="alabaster"
       />
 
       <section className="section-pad bg-alabaster">
         <div className="container-site">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
 
             {/* Contact details */}
             <div className="reveal space-y-10">
               <SectionHeading label="Get In Touch" title="Reach Out to Us" />
-              <div className="space-y-7">
-                {hasPhone && (
-                  <ContactItem icon={Phone} label="Phone" value={BUSINESS.phone} href={`tel:${BUSINESS.phone}`} />
+
+              <div className="space-y-6">
+                {email && (
+                  <ContactItem
+                    icon={Mail}
+                    label="Email"
+                    value={email}
+                    href={`mailto:${email}`}
+                    hint="Click to send us an email directly"
+                  />
                 )}
-                {BUSINESS.whatsapp && (
+
+                {phones.length > 0 ? (
+                  phones.map((phoneItem) => (
+                    <ContactItem
+                      key={phoneItem.key}
+                      icon={Phone}
+                      label={phones.length > 1 ? phoneItem.label : 'Phone'}
+                      value={phoneItem.value}
+                      href={phoneItem.href}
+                    />
+                  ))
+                ) : (
+                  <ContactItem
+                    icon={Phone}
+                    label="Phone Numbers"
+                    value="Phone numbers will be updated shortly"
+                    hint="In the meantime, please email us or book a site visit below."
+                  />
+                )}
+
+                {hasWhatsapp && (
                   <ContactItem
                     icon={MessageCircle}
                     label="WhatsApp"
@@ -73,16 +114,9 @@ export default function ContactPage() {
                     href={`https://wa.me/${BUSINESS.whatsapp.replace(/\D/g, '')}`}
                   />
                 )}
-                {hasEmail && (
-                  <ContactItem icon={Mail} label="Email" value={BUSINESS.email} href={`mailto:${BUSINESS.email}`} />
-                )}
-                {hasAddress && (
-                  <ContactItem icon={MapPin} label="Studio Address" value={BUSINESS.address} />
-                )}
-                {!hasPhone && !hasEmail && !hasAddress && (
-                  <p className="text-stone italic text-sm">
-                    Contact details will be added shortly. Please check back soon.
-                  </p>
+
+                {address && (
+                  <ContactItem icon={MapPin} label="Studio Address" value={address} />
                 )}
               </div>
 
@@ -90,17 +124,18 @@ export default function ContactPage() {
               {activeSocials.length > 0 && (
                 <div>
                   <p className="micro-label text-amber mb-4">Follow Us</p>
-                  <div className="flex gap-2">
-                    {activeSocials.map(({ key, icon: Icon, label }) => (
+                  <div className="flex flex-wrap gap-2.5">
+                    {activeSocials.map(({ key, label, url }) => (
                       <a
                         key={key}
-                        href={BUSINESS.social[key]}
+                        href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={label}
-                        className="w-10 h-10 border border-obsidian/20 flex items-center justify-center hover:bg-obsidian hover:border-obsidian hover:text-white transition-all duration-300 text-obsidian"
+                        aria-label={`Follow I Square Spaces on ${label}`}
+                        className="inline-flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] border border-obsidian/20 bg-white text-obsidian text-xs font-semibold tracking-wider uppercase hover:bg-obsidian hover:border-obsidian hover:text-white transition-all duration-300"
                       >
-                        <Icon size={15} />
+                        <SocialIcon name={key} size={15} />
+                        <span>{label}</span>
                       </a>
                     ))}
                   </div>
@@ -112,7 +147,7 @@ export default function ContactPage() {
                 <p className="text-sm text-stone mb-4 leading-relaxed">
                   Want to start a project? The fastest way is to book a free site visit — we'll come to you, understand your space, and provide a detailed quotation within 48 hours.
                 </p>
-                <Link to="/site-visit" className="btn-primary">
+                <Link to="/site-visit" className="btn-primary w-full sm:w-auto justify-center min-h-[48px]">
                   Book a Free Site Visit <ArrowRight size={14} />
                 </Link>
               </div>
@@ -120,7 +155,7 @@ export default function ContactPage() {
 
             {/* Studio info panel */}
             <div className="reveal">
-              <div className="bg-obsidian p-10 md:p-12 h-full flex flex-col justify-between min-h-[380px] relative overflow-hidden">
+              <div className="bg-obsidian p-8 sm:p-10 md:p-12 h-full flex flex-col justify-between min-h-[380px] relative overflow-hidden">
                 {/* Ornamental monogram */}
                 <svg
                   className="ornament-bg absolute right-4 bottom-4 opacity-[0.06]"
@@ -137,16 +172,25 @@ export default function ContactPage() {
                   <h3 className="font-display text-display-sm font-bold text-white mb-4">
                     Visit Our Studio
                   </h3>
-                  <p className="text-white/50 leading-relaxed text-sm">
-                    {hasAddress
-                      ? BUSINESS.address
-                      : 'Our studio address will be listed here. Please contact us to arrange an in-studio consultation.'
+                  <p className="text-white/75 leading-relaxed text-sm mb-6">
+                    {address
+                      ? address
+                      : 'Our studio address will be listed here. Please email us to arrange an in-studio consultation.'
                     }
                   </p>
+                  {email && (
+                    <a
+                      href={`mailto:${email}`}
+                      className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-amber hover:text-white transition-colors break-all py-1"
+                    >
+                      <Mail size={14} className="shrink-0" />
+                      {email}
+                    </a>
+                  )}
                 </div>
 
-                <div className="relative z-10 border-t border-white/10 pt-6 mt-auto">
-                  <p className="text-xs text-white/35 tracking-wide">
+                <div className="relative z-10 border-t border-white/10 pt-6 mt-8">
+                  <p className="text-xs text-white/65 tracking-wide">
                     Monday – Saturday &nbsp;·&nbsp; By appointment
                   </p>
                 </div>

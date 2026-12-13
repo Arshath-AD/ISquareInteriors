@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Share2, Globe, Rss, ExternalLink, Phone, Mail, MapPin, ArrowRight } from 'lucide-react';
-import { BUSINESS, NAV_LINKS } from '../data/config';
-
-const SOCIAL_ICONS = {
-  instagram: Share2,
-  facebook:  Globe,
-  youtube:   Rss,
-  linkedin:  ExternalLink,
-};
+import { Phone, Mail, MapPin, ArrowRight } from 'lucide-react';
+import SocialIcon from './SocialIcon';
+import {
+  BUSINESS,
+  NAV_LINKS,
+  getActiveSocials,
+  getBusinessAddress,
+  getBusinessEmail,
+  getBusinessPhones,
+} from '../data/config';
 
 // Ornamental monogram line-art SVG (low-opacity background element)
 function OrnamentBg() {
@@ -30,13 +31,22 @@ function OrnamentBg() {
   );
 }
 
-export default function Footer() {
-  const year = new Date().getFullYear();
-  const activeSocials = Object.entries(BUSINESS.social).filter(([, url]) => url);
+const CURRENT_YEAR = new Date().getFullYear();
 
-  const hasPhone   = BUSINESS.phone   !== '[PLACEHOLDER — Add phone number]';
-  const hasEmail   = BUSINESS.email   !== '[PLACEHOLDER — Add email address]';
-  const hasAddress = BUSINESS.address !== '[PLACEHOLDER — Add business address]';
+const FOOTER_SERVICE_LINKS = [
+  { label: 'Residential Design', to: '/services#residential' },
+  { label: 'Commercial Design', to: '/services#commercial' },
+  { label: 'Modular Kitchens', to: '/services#modular-kitchen' },
+  { label: 'Bedroom & Living', to: '/services#bedroom-living' },
+  { label: 'Complete Homes', to: '/services#complete-home' },
+  { label: 'Design Training', to: '/training' },
+];
+
+export default function Footer() {
+  const activeSocials = getActiveSocials();
+  const phones = getBusinessPhones();
+  const email = getBusinessEmail();
+  const address = getBusinessAddress();
 
   return (
     <footer className="relative bg-obsidian text-white/70 overflow-hidden">
@@ -56,37 +66,37 @@ export default function Footer() {
                   className="h-16 w-auto object-contain"
                 />
               </Link>
-              <p className="text-sm leading-relaxed text-white/50 mb-6 max-w-xs">
+              <p className="text-sm leading-relaxed text-white/70 mb-6 max-w-xs">
                 {BUSINESS.shortDesc}
               </p>
               {activeSocials.length > 0 && (
-                <div className="flex gap-2">
-                  {activeSocials.map(([key, url]) => {
-                    const Icon = SOCIAL_ICONS[key];
-                    if (!Icon) return null;
-                    return (
-                      <a
-                        key={key} href={url} target="_blank" rel="noopener noreferrer"
-                        aria-label={key}
-                        className="w-9 h-9 border border-white/15 flex items-center justify-center hover:bg-amber hover:border-amber transition-all duration-300"
-                      >
-                        <Icon size={14} />
-                      </a>
-                    );
-                  })}
+                <div className="flex flex-wrap gap-2">
+                  {activeSocials.map(({ key, label, url }) => (
+                    <a
+                      key={key}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`I Square Spaces on ${label}`}
+                      title={label}
+                      className="w-11 h-11 border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:bg-amber hover:border-amber transition-all duration-300"
+                    >
+                      <SocialIcon name={key} size={16} />
+                    </a>
+                  ))}
                 </div>
               )}
             </div>
 
             {/* Navigation */}
             <div>
-              <h3 className="micro-label text-white/40 mb-5">Navigation</h3>
+              <h3 className="micro-label text-white/60 mb-5">Navigation</h3>
               <ul className="space-y-3">
                 {NAV_LINKS.map(({ label, path }) => (
                   <li key={path}>
                     <Link
                       to={path}
-                      className="text-sm text-white/55 hover:text-amber transition-colors duration-200 inline-flex items-center gap-1.5 group"
+                      className="text-sm text-white/75 hover:text-amber transition-colors duration-200 inline-flex items-center gap-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
                     >
                       <span className="w-0 group-hover:w-3 h-px bg-amber transition-all duration-300 overflow-hidden" />
                       {label}
@@ -98,12 +108,15 @@ export default function Footer() {
 
             {/* Services */}
             <div>
-              <h3 className="micro-label text-white/40 mb-5">Services</h3>
-              <ul className="space-y-3 text-sm text-white/55">
-                {['Residential Design', 'Commercial Design', 'Modular Kitchens', 'Bedroom & Living', 'Complete Homes', 'Design Training'].map((s) => (
-                  <li key={s}>
-                    <Link to="/services" className="hover:text-amber transition-colors duration-200">
-                      {s}
+              <h3 className="micro-label text-white/60 mb-5">Services</h3>
+              <ul className="space-y-3 text-sm text-white/75">
+                {FOOTER_SERVICE_LINKS.map(({ label, to }) => (
+                  <li key={label}>
+                    <Link
+                      to={to}
+                      className="hover:text-amber transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+                    >
+                      {label}
                     </Link>
                   </li>
                 ))}
@@ -112,39 +125,45 @@ export default function Footer() {
 
             {/* Contact */}
             <div>
-              <h3 className="micro-label text-white/40 mb-5">Contact</h3>
+              <h3 className="micro-label text-white/60 mb-5">Contact</h3>
               <ul className="space-y-4 text-sm">
-                {hasPhone && (
+                {phones.map((phoneItem) => (
+                  <li key={phoneItem.key} className="flex items-start gap-3">
+                    <Phone size={14} className="mt-1 shrink-0 text-amber" />
+                    <a
+                      href={phoneItem.href}
+                      className="text-white/70 hover:text-white transition-colors py-0.5 inline-block"
+                    >
+                      {phoneItem.value}
+                    </a>
+                  </li>
+                ))}
+                {email && (
                   <li className="flex items-start gap-3">
-                    <Phone size={14} className="mt-0.5 shrink-0 text-amber" />
-                    <a href={`tel:${BUSINESS.phone}`} className="text-white/55 hover:text-white transition-colors">
-                      {BUSINESS.phone}
+                    <Mail size={14} className="mt-1 shrink-0 text-amber" />
+                    <a
+                      href={`mailto:${email}`}
+                      className="text-white/70 hover:text-white transition-colors break-all py-0.5 inline-block"
+                    >
+                      {email}
                     </a>
                   </li>
                 )}
-                {hasEmail && (
+                {address && (
                   <li className="flex items-start gap-3">
-                    <Mail size={14} className="mt-0.5 shrink-0 text-amber" />
-                    <a href={`mailto:${BUSINESS.email}`} className="text-white/55 hover:text-white transition-colors">
-                      {BUSINESS.email}
-                    </a>
+                    <MapPin size={14} className="mt-1 shrink-0 text-amber" />
+                    <span className="text-white/55">{address}</span>
                   </li>
                 )}
-                {hasAddress && (
-                  <li className="flex items-start gap-3">
-                    <MapPin size={14} className="mt-0.5 shrink-0 text-amber" />
-                    <span className="text-white/55">{BUSINESS.address}</span>
-                  </li>
-                )}
-                {!hasPhone && !hasEmail && !hasAddress && (
-                  <li className="text-white/30 text-xs italic">Contact details to be added.</li>
+                {phones.length === 0 && !email && !address && (
+                  <li className="text-white/55 text-xs italic">Contact details to be added.</li>
                 )}
               </ul>
 
               {/* CTA */}
               <Link
                 to="/site-visit"
-                className="inline-flex items-center gap-2 mt-7 text-xs font-semibold tracking-micro uppercase text-amber hover:text-white transition-colors group"
+                className="inline-flex items-center gap-2 mt-7 py-2 text-xs font-semibold tracking-micro uppercase text-amber hover:text-white transition-colors group"
               >
                 Book a Site Visit
                 <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -156,9 +175,9 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="container-site py-5">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/30">
-          <span>© {year} {BUSINESS.name}. All rights reserved.</span>
-          <span className="tracking-wide">Designed with intention · I Square Spaces</span>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
+          <span>© {CURRENT_YEAR} {BUSINESS.name}. All rights reserved.</span>
+          <span className="tracking-wide">Designing Spaces · Defining Lives · I Square Spaces</span>
         </div>
       </div>
     </footer>

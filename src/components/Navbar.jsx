@@ -5,13 +5,14 @@ import { NAV_LINKS } from '../data/config';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
   const { pathname } = useLocation();
-
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  const menuOpen = openPath === pathname;
+  const closeMenu = () => setOpenPath(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -25,10 +26,10 @@ export default function Navbar() {
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') setOpenPath(null);
     };
     const onResize = () => {
-      if (window.innerWidth >= 1024) setMenuOpen(false);
+      if (window.innerWidth >= 1024) setOpenPath(null);
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
@@ -54,7 +55,7 @@ export default function Navbar() {
             ? 'bg-[#121212] border-white/10'
             : atHeroTop
               ? 'bg-black/20 backdrop-blur-lg border-white/10'
-              : 'bg-white/92 backdrop-blur-lg border-obsidian/8 shadow-sm'
+              : 'bg-white/[0.92] backdrop-blur-lg border-obsidian/[0.08] shadow-sm'
           }`}
       >
         <div className="container-site">
@@ -64,9 +65,9 @@ export default function Navbar() {
             <div className="flex-shrink-0 w-20 md:w-28 flex items-center">
               <Link
                 to="/"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 aria-label="I Square Spaces — Home"
-                className={`relative z-50 block flex-shrink-0 transition-all duration-300 ease-out
+                className={`relative z-50 block flex-shrink-0 transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber
                   ${atHeroTop ? 'translate-y-1/3' : 'translate-y-0'}`}
               >
                 <img
@@ -87,7 +88,7 @@ export default function Navbar() {
                   to={path}
                   className={({ isActive }) =>
                     `px-3.5 py-2 text-[11px] font-semibold tracking-micro uppercase
-                     transition-colors duration-200
+                     transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber
                      ${atHeroTop
                        ? 'text-white/90 hover:text-white'
                        : 'text-charcoal hover:text-amber'
@@ -106,7 +107,7 @@ export default function Navbar() {
                 to="/site-visit"
                 className={`hidden lg:inline-flex items-center gap-1.5
                   text-[11px] font-semibold tracking-micro uppercase
-                  px-5 py-2.5 transition-all duration-300
+                  px-5 py-2.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber
                   ${atHeroTop
                     ? 'bg-amber text-white hover:bg-amber-dark'
                     : 'bg-obsidian text-white hover:bg-amber'
@@ -116,9 +117,9 @@ export default function Navbar() {
               </Link>
               <button
                 type="button"
-                className={`lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 transition-colors
+                className={`lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber
                   ${menuOpen || atHeroTop ? 'text-white' : 'text-charcoal'}`}
-                onClick={() => setMenuOpen((v) => !v)}
+                onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={menuOpen}
                 aria-controls="mobile-navigation-drawer"
@@ -139,6 +140,7 @@ export default function Navbar() {
         aria-modal="true"
         aria-label="Mobile navigation menu"
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`lg:hidden fixed inset-0 z-40 bg-[#121212] overflow-y-auto
           pt-[68px] md:pt-[80px]
           transition-all duration-300 ease-out
@@ -153,12 +155,12 @@ export default function Navbar() {
               <NavLink
                 key={path}
                 to={path}
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 style={{ transitionDelay: menuOpen ? `${i * 35}ms` : '0ms' }}
                 className={({ isActive }) =>
                   `min-h-[48px] sm:min-h-[52px] py-3 sm:py-3.5 flex items-center justify-between
                    text-sm font-semibold tracking-micro uppercase
-                   border-b border-white/10 transition-colors duration-200
+                   border-b border-white/10 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber
                    ${isActive
                      ? 'text-amber'
                      : 'text-white/90 hover:text-amber'
@@ -166,7 +168,7 @@ export default function Navbar() {
                 }
               >
                 <span>{label}</span>
-                <span className="text-[10px] text-white/30 font-mono">
+                <span className="text-[10px] text-white/50 font-mono">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </NavLink>
@@ -176,12 +178,12 @@ export default function Navbar() {
           <div className="pt-5 sm:pt-8">
             <Link
               to="/site-visit"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
               className="btn-amber w-full min-h-[48px] justify-center text-center"
             >
               Book a Site Visit
             </Link>
-            <p className="mt-3 sm:mt-4 text-center text-[11px] text-white/40 tracking-wide">
+            <p className="mt-3 sm:mt-4 text-center text-[11px] text-white/65 tracking-wide">
               Free Site Visit · 48-Hour Quotation
             </p>
           </div>

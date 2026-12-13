@@ -23,6 +23,7 @@ import {
   getTodayIsoDate,
   validateSiteVisitPayload,
 } from '../utils/siteVisitValidation';
+import { getBusinessEmail, getBusinessPhones } from '../data/config';
 
 const INITIAL_FORM = {
   fullName: '',
@@ -64,7 +65,7 @@ function FieldLabel({ htmlFor, children, required = false, optional = false }) {
     >
       {children}
       {required && <span className="text-amber ml-1" aria-hidden="true">*</span>}
-      {optional && <span className="text-stone/70 font-normal normal-case tracking-normal ml-1.5">(Optional)</span>}
+      {optional && <span className="text-stone font-normal normal-case tracking-normal ml-1.5">(Optional)</span>}
     </label>
   );
 }
@@ -266,6 +267,8 @@ export default function SiteVisitForm() {
   // ── Confirmation state ─────────────────────────────────────────────────────
   if (confirmation) {
     const summary = confirmation.booking || {};
+    const businessEmail = getBusinessEmail();
+    const businessPhones = getBusinessPhones();
     return (
       <div
         ref={confirmationRef}
@@ -301,7 +304,7 @@ export default function SiteVisitForm() {
         </p>
 
         {/* Booking summary grid */}
-        <div className="bg-alabaster p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 border border-obsidian/8">
+        <div className="bg-alabaster p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 border border-obsidian/[0.08]">
           <div>
             <p className="micro-label text-stone mb-1">Contact</p>
             <p className="text-sm font-semibold text-obsidian">{summary.mobileNumber}</p>
@@ -350,6 +353,29 @@ export default function SiteVisitForm() {
             Explore Our Projects <ArrowRight size={14} />
           </Link>
         </div>
+
+        {(businessEmail || businessPhones.length > 0) && (
+          <div className="mt-8 pt-6 border-t border-obsidian/10 text-xs text-stone flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span>Need to update your visit details? Reach us directly:</span>
+            {businessEmail && (
+              <a
+                href={`mailto:${businessEmail}`}
+                className="font-semibold text-obsidian hover:text-amber transition-colors underline underline-offset-2 break-all"
+              >
+                {businessEmail}
+              </a>
+            )}
+            {businessPhones.map((phoneItem) => (
+              <a
+                key={phoneItem.key}
+                href={phoneItem.href}
+                className="font-semibold text-obsidian hover:text-amber transition-colors underline underline-offset-2"
+              >
+                {phoneItem.value}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -508,7 +534,7 @@ export default function SiteVisitForm() {
                   className="block text-xs font-semibold tracking-wider uppercase text-obsidian"
                 >
                   WhatsApp Number
-                  <span className="text-stone/70 font-normal normal-case tracking-normal ml-1.5">
+                  <span className="text-stone font-normal normal-case tracking-normal ml-1.5">
                     (Optional)
                   </span>
                 </label>

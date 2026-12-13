@@ -18,7 +18,70 @@ export function sendJson(res, statusCode, payload, extraHeaders = {}) {
   res.end(body);
 }
 
+function parseJsonText(rawText) {
+  const raw = rawText.trim();
+  if (!raw) {
+    throw new InvalidJsonError('Request body cannot be empty.');
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new InvalidJsonError('Malformed JSON payload.');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new InvalidJsonError('Request body must be a JSON object.');
+  }
+  return parsed;
+}
+
 function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
+  // Support serverless runtimes (such as Vercel Node functions) where req.body may already be parsed
+  let hasPreParsed = false;
+  let preParsed;
+  try {
+    if (req && 'body' in req && req.body !== undefined) {
+      hasPreParsed = true;
+      preParsed = req.body;
+    }
+  } catch {
+    return Promise.reject(new InvalidJsonError('Malformed JSON payload.'));
+  }
+
+  if (hasPreParsed) {
+    if (Buffer.isBuffer(preParsed)) {
+      if (preParsed.length > maxBytes) {
+        return Promise.reject(new PayloadTooLargeError());
+      }
+      try {
+        return Promise.resolve(parseJsonText(preParsed.toString('utf8')));
+      } catch (err) {
+        return Promise.reject(err);
+      }
+    }
+    if (typeof preParsed === 'string') {
+      if (Buffer.byteLength(preParsed, 'utf8') > maxBytes) {
+        return Promise.reject(new PayloadTooLargeError());
+      }
+      try {
+        return Promise.resolve(parseJsonText(preParsed));
+      } catch (err) {
+        return Promise.reject(err);
+      }
+    }
+    if (preParsed && typeof preParsed === 'object' && !Array.isArray(preParsed)) {
+      if (Buffer.byteLength(JSON.stringify(preParsed), 'utf8') > maxBytes) {
+        return Promise.reject(new PayloadTooLargeError());
+      }
+      return Promise.resolve(preParsed);
+    }
+    return Promise.reject(new InvalidJsonError('Request body must be a JSON object.'));
+  }
+
+  if (req?.readableEnded) {
+    return Promise.reject(new InvalidJsonError('Request body cannot be empty.'));
+  }
+
   return new Promise((resolve, reject) => {
     const chunks = [];
     let totalBytes = 0;
@@ -39,20 +102,10 @@ function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
     req.on('end', () => {
       if (settled) return;
       settled = true;
-      const raw = Buffer.concat(chunks).toString('utf8').trim();
-      if (!raw) {
-        reject(new InvalidJsonError('Request body cannot be empty.'));
-        return;
-      }
       try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          reject(new InvalidJsonError('Request body must be a JSON object.'));
-          return;
-        }
-        resolve(parsed);
-      } catch {
-        reject(new InvalidJsonError('Malformed JSON payload.'));
+        resolve(parseJsonText(Buffer.concat(chunks).toString('utf8')));
+      } catch (err) {
+        reject(err);
       }
     });
 

@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, Ruler, FileText, CheckCircle, Clock, Shield, Phone } from 'lucide-react';
 import SiteVisitForm from '../components/SiteVisitForm';
-import { SITE_VISIT_STEPS, BUSINESS } from '../data/config';
+import { SITE_VISIT_STEPS, getBusinessEmail, getBusinessPhones } from '../data/config';
+import { PAGE_IMAGES } from '../data/images';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
-// Images — centralised, swap with ImageKit URLs when ready
-const IMG = {
-  hero:  'https://images.unsplash.com/photo-1503174971373-b1f69850bded?w=1600&q=80&auto=format',
-  visit: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&q=75&auto=format',
-};
+const IMG = PAGE_IMAGES.siteVisit;
 
 const STEP_ICONS = [MapPin, Ruler, FileText, CheckCircle];
 
@@ -18,7 +15,9 @@ const VALUE_PROPS = [
   { icon: Phone,  title: 'Direct Designer Access', desc: 'You\'ll meet an experienced I Square Spaces designer — not a sales rep. Real expertise from the first conversation.' },
 ];
 
-const hasPhone = BUSINESS.phone !== '[PLACEHOLDER — Add phone number]';
+const phones = getBusinessPhones();
+const primaryPhone = phones[0] || null;
+const businessEmail = getBusinessEmail();
 
 function scrollToBookingForm(e) {
   e.preventDefault();
@@ -40,7 +39,7 @@ export default function SiteVisitPage() {
         <div className="absolute inset-0">
           <img
             src={IMG.hero}
-            alt="Designer conducting a site visit"
+            alt="Custom marble and wooden louver kitchen designed by I Square Spaces"
             className="w-full h-full object-cover"
             loading="eager"
           />
@@ -59,7 +58,7 @@ export default function SiteVisitPage() {
               We Come to You.<br />You Get a Quote.<br />
               <em className="not-italic text-amber">Completely Free.</em>
             </h1>
-            <p className="text-white/60 text-base leading-relaxed mb-8 max-w-md">
+            <p className="text-white/75 text-base leading-relaxed mb-8 max-w-md">
               Our designer visits your space, understands your vision and delivers a detailed, transparent quotation within 48 hours — with zero commitment required.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -70,9 +69,13 @@ export default function SiteVisitPage() {
               >
                 Book Your Free Visit <ArrowRight size={14} />
               </a>
-              {hasPhone ? (
-                <a href={`tel:${BUSINESS.phone}`} className="btn-ghost-light">
+              {primaryPhone ? (
+                <a href={primaryPhone.href} className="btn-ghost-light">
                   Call Us Now
+                </a>
+              ) : businessEmail ? (
+                <a href={`mailto:${businessEmail}`} className="btn-ghost-light">
+                  Email Us
                 </a>
               ) : (
                 <Link to="/contact" className="btn-ghost-light">
@@ -89,12 +92,12 @@ export default function SiteVisitPage() {
       ═══════════════════════════════════════════════════════════════ */}
       <section className="bg-obsidian py-14">
         <div className="container-site">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:divide-x md:divide-white/8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:divide-x md:divide-white/[0.08]">
             {VALUE_PROPS.map(({ icon: Icon, title, desc }, i) => (
               <div key={title} className="reveal px-6 md:px-8 py-6 md:py-0" style={{ transitionDelay: `${i * 90}ms` }}>
                 <Icon size={22} className="text-amber mb-3" />
                 <h2 className="font-display font-bold text-sm text-white mb-2">{title}</h2>
-                <p className="text-xs text-white/45 leading-relaxed">{desc}</p>
+                <p className="text-xs text-white/70 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -181,7 +184,7 @@ export default function SiteVisitPage() {
             <div className="reveal relative overflow-hidden aspect-[4/3]">
               <img
                 src={IMG.visit}
-                alt="A finished interior space — the result of an I Square Spaces project"
+                alt="Completed fluted walnut crockery unit and kitchen view by I Square Spaces"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />

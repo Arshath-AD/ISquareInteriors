@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv as loadViteEnv } from 'vite';
 
 import { createApiHandler } from './server/index.js';
 import { getSmtpConfig, loadEnv } from './server/utils/env.js';
@@ -39,16 +39,26 @@ function siteVisitApiDevPlugin() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), siteVisitApiDevPlugin()],
-  server: process.env.VITE_API_PROXY_TARGET
-    ? {
-        proxy: {
-          '/api': {
-            target: process.env.VITE_API_PROXY_TARGET,
-            changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadViteEnv(mode, process.cwd(), '');
+  const primaryPhone = env.VITE_PRIMARY_PHONE || env.PRIMARY_PHONE || env.primaryPhone || '';
+  const secondaryPhone = env.VITE_SECONDARY_PHONE || env.SECONDARY_PHONE || env.secondaryPhone || '';
+
+  return {
+    plugins: [react(), siteVisitApiDevPlugin()],
+    define: {
+      'import.meta.env.VITE_PRIMARY_PHONE': JSON.stringify(primaryPhone),
+      'import.meta.env.VITE_SECONDARY_PHONE': JSON.stringify(secondaryPhone),
+    },
+    server: process.env.VITE_API_PROXY_TARGET
+      ? {
+          proxy: {
+            '/api': {
+              target: process.env.VITE_API_PROXY_TARGET,
+              changeOrigin: true,
+            },
           },
-        },
-      }
-    : undefined,
+        }
+      : undefined,
+  };
 });

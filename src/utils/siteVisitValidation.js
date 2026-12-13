@@ -246,14 +246,12 @@ export function validateSiteVisitPayload(rawPayload, options = {}) {
 
   // 3. Interior Requirements
   const rawWorkTypes = Array.isArray(payload.interiorWorkTypes) ? payload.interiorWorkTypes : [];
+  const sanitizedWorkTypes = rawWorkTypes.map((item) => sanitizeSingleLine(item, 80));
+  const hasInvalidWorkType = sanitizedWorkTypes.some((item) => !INTERIOR_WORK_TYPES.includes(item));
   const interiorWorkTypes = Array.from(
-    new Set(
-      rawWorkTypes
-        .map((item) => sanitizeSingleLine(item, 80))
-        .filter((item) => INTERIOR_WORK_TYPES.includes(item)),
-    ),
+    new Set(sanitizedWorkTypes.filter((item) => INTERIOR_WORK_TYPES.includes(item))),
   );
-  if (rawWorkTypes.length > 0 && interiorWorkTypes.length !== rawWorkTypes.length) {
+  if (rawWorkTypes.length > 0 && hasInvalidWorkType) {
     errors.interiorWorkTypes = 'One or more selected interior work types are invalid.';
   } else if (interiorWorkTypes.length === 0) {
     errors.interiorWorkTypes = 'Please select at least one type of interior work.';

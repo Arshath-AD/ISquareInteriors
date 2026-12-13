@@ -1,22 +1,39 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { PROJECTS } from '../data/config';
+import { BUSINESS, PROJECTS } from '../data/config';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 export default function ProjectDetailPage() {
-  useScrollReveal();
-  const { id }    = useParams();
-  const project   = PROJECTS.find((p) => p.id === id);
+  const { id } = useParams();
+  const project = PROJECTS.find((p) => p.id === id);
+  useScrollReveal(id);
+
+  useEffect(() => {
+    document.title = project
+      ? `${project.title} | Projects | I Square Spaces`
+      : 'Project Not Found | I Square Spaces';
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute(
+        'href',
+        project ? `${BUSINESS.siteUrl}/projects/${project.id}` : `${BUSINESS.siteUrl}/projects`,
+      );
+    }
+  }, [project]);
 
   if (!project) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-alabaster">
-        <div className="text-center">
-          <span className="micro-label text-amber block mb-3">404</span>
-          <h1 className="font-display text-display-md font-bold text-obsidian mb-4">Project Not Found</h1>
-          <Link to="/projects" className="btn-primary">Back to Projects</Link>
+      <section className="min-h-screen flex items-center justify-center bg-obsidian text-white pt-28 pb-20">
+        <div className="container-site text-center">
+          <span className="micro-label text-amber block mb-3">• Error 404</span>
+          <h1 className="font-display text-display-md font-bold text-white mb-4">Project Not Found</h1>
+          <p className="text-white/70 text-sm mb-8 max-w-md mx-auto">
+            This project could not be found in our portfolio. Explore our completed residential interiors below.
+          </p>
+          <Link to="/projects" className="btn-amber">Back to Projects</Link>
         </div>
-      </div>
+      </section>
     );
   }
 

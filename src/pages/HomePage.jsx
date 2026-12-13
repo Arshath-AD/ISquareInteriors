@@ -8,8 +8,9 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 import {
   HERO_IMAGES, MISSION_IMAGES, HOME_PROJECTS,
   STYLE_FILTERS, PROCESS_STEPS, TESTIMONIALS,
-  PARTNERS, FAQ_ITEMS,
+  PARTNERS, FAQ_ITEMS, PAGE_IMAGES,
 } from '../data/images';
+import { STATS, getBusinessEmail, getBusinessPhones } from '../data/config';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. HERO — Full-bleed with crossfade slides
@@ -38,8 +39,7 @@ function HeroSection() {
       {HERO_IMAGES.map((s, i) => (
         <div
           key={i}
-          className={`absolute inset-0 transition-opacity duration-1200 ${i === current ? 'opacity-100' : 'opacity-0'}`}
-          style={{ transitionDuration: '1200ms' }}
+          className={`absolute inset-0 transition-opacity duration-[1200ms] ${i === current ? 'opacity-100' : 'opacity-0'}`}
           aria-hidden={i !== current}
         >
           <img
@@ -106,11 +106,10 @@ function HeroSection() {
                 className="py-3 flex items-center"
               >
                 <span
-                  className={`block transition-all duration-500 rounded-none ${
-                    i === current
+                  className={`block transition-all duration-500 rounded-none ${i === current
                       ? 'w-10 h-0.5 bg-amber'
                       : 'w-4 h-0.5 bg-white/35 hover:bg-white/65'
-                  }`}
+                    }`}
                 />
               </button>
             ))}
@@ -122,7 +121,7 @@ function HeroSection() {
               type="button"
               onClick={prev}
               aria-label="Previous slide"
-              className="w-11 h-11 sm:w-9 sm:h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300"
+              className="w-11 h-11 sm:w-9 sm:h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
             >
               <ArrowLeft size={15} />
             </button>
@@ -130,7 +129,7 @@ function HeroSection() {
               type="button"
               onClick={next}
               aria-label="Next slide"
-              className="w-11 h-11 sm:w-9 sm:h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300"
+              className="w-11 h-11 sm:w-9 sm:h-9 border border-white/25 flex items-center justify-center text-white hover:bg-amber hover:border-amber transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
             >
               <ArrowRight size={15} />
             </button>
@@ -150,24 +149,17 @@ function HeroSection() {
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. STATS BAR — Dark obsidian band
 // ─────────────────────────────────────────────────────────────────────────────
-const STATS = [
-  { value: '150+', label: 'Projects Completed' },
-  { value: '8+',   label: 'Years of Experience' },
-  { value: '100%', label: 'Client Satisfaction' },
-  { value: '5',    label: 'Specialisations' },
-];
-
 function StatsBar() {
   return (
     <section className="bg-obsidian py-10 md:py-12" aria-label="Key statistics">
       <div className="container-site">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x md:divide-white/8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x md:divide-white/[0.08]">
           {STATS.map(({ value, label }) => (
             <div key={label} className="text-center px-6">
               <p className="font-display text-3xl md:text-4xl font-bold text-amber mb-1 tracking-tight">
                 {value}
               </p>
-              <p className="micro-label text-white/40">{label}</p>
+              <p className="micro-label text-white/65">{label}</p>
             </div>
           ))}
         </div>
@@ -202,7 +194,7 @@ function MissionSection() {
               <span className="micro-label text-amber block mb-3">Mission</span>
               <div className="w-8 h-px bg-amber mb-6" />
               <p className="text-xs text-stone leading-relaxed">
-                Est. 2016 · Coimbatore, India
+                Interior Design &amp; Training Studio
               </p>
             </div>
           </div>
@@ -233,7 +225,7 @@ function MissionSection() {
                     src={img.src}
                     alt={img.alt}
                     loading="lazy"
-                    className="w-full aspect-[4/5] object-cover transition-transform duration-700 ease-elegant hover:scale-103"
+                    className="w-full aspect-[4/3] object-cover transition-transform duration-700 ease-elegant hover:scale-[1.03]"
                   />
                 </div>
               ))}
@@ -275,7 +267,7 @@ function FeaturedProjectsSection() {
           <div className="reveal">
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-micro uppercase text-white/50 hover:text-amber transition-colors group"
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-micro uppercase text-white/70 hover:text-amber transition-colors group"
             >
               View all projects
               <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -324,8 +316,8 @@ function FeaturedProjectsSection() {
                           </h3>
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <p className="text-white/40 text-xs">{project.area}</p>
-                          <p className="text-white/40 text-xs">{project.year}</p>
+                          <p className="text-white/65 text-xs">{project.area}</p>
+                          <p className="text-white/65 text-xs">{project.year}</p>
                         </div>
                       </div>
                     </div>
@@ -378,8 +370,8 @@ function StyleSelectorSection() {
                       {style.label}
                     </span>
                     <span className={`micro-label transition-colors
-                      ${active === style.id ? 'text-amber' : 'text-stone/50'}`}>
-                      {style.count} projects
+                      ${active === style.id ? 'text-amber' : 'text-stone'}`}>
+                      {style.tag}
                     </span>
                   </span>
                   <ArrowRight
@@ -394,8 +386,17 @@ function StyleSelectorSection() {
               ))}
             </div>
             <div className="mt-8">
-              <Link to="/projects" className="btn-primary">
-                Explore {current.label} <ArrowRight size={14} />
+              <Link
+                to={
+                  current.category === 'All'
+                    ? '/projects'
+                    : `/projects?category=${encodeURIComponent(current.category)}`
+                }
+                className="btn-primary"
+              >
+                {current.category === 'All'
+                  ? 'View All Projects'
+                  : `View ${current.category} Projects`} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -493,7 +494,7 @@ function WorkflowSection() {
               <h3 className="font-display text-display-sm font-bold text-white mb-4">
                 {step.title}
               </h3>
-              <p className="text-white/55 text-sm leading-relaxed max-w-sm">{step.desc}</p>
+              <p className="text-white/75 text-sm leading-relaxed max-w-sm">{step.desc}</p>
             </div>
 
             {/* Bottom amber line */}
@@ -525,11 +526,10 @@ function WorkflowSection() {
                   className="p-1.5 flex items-center justify-center"
                 >
                   <span
-                    className={`block rounded-full transition-all duration-300 ${
-                      i === activeStep
+                    className={`block rounded-full transition-all duration-300 ${i === activeStep
                         ? 'w-6 h-2 bg-amber'
                         : 'w-2 h-2 bg-obsidian/15 hover:bg-obsidian/30'
-                    }`}
+                      }`}
                   />
                 </button>
               ))}
@@ -557,7 +557,7 @@ function WorkflowSection() {
                 <span className={`micro-label block mb-1 ${i === activeStep ? 'text-amber' : 'text-stone'}`}>
                   {s.step}
                 </span>
-                <span className={`text-[10px] font-medium leading-tight ${i === activeStep ? 'text-white' : 'text-stone/60'}`}>
+                <span className={`text-[10px] font-medium leading-tight ${i === activeStep ? 'text-white' : 'text-stone'}`}>
                   {s.title}
                 </span>
               </button>
@@ -574,6 +574,7 @@ function WorkflowSection() {
 // ─────────────────────────────────────────────────────────────────────────────
 function TestimonialsSection() {
   const [active, setActive] = useState(0);
+  if (!TESTIMONIALS.length) return null;
 
   return (
     <section
@@ -641,9 +642,8 @@ function TestimonialsSection() {
                   key={i}
                   onClick={() => setActive(i)}
                   aria-label={`Testimonial ${i + 1}`}
-                  className={`rounded-full transition-all duration-300 ${
-                    i === active ? 'w-6 h-2 bg-amber' : 'w-2 h-2 bg-white/20 hover:bg-white/40'
-                  }`}
+                  className={`rounded-full transition-all duration-300 ${i === active ? 'w-6 h-2 bg-amber' : 'w-2 h-2 bg-white/20 hover:bg-white/40'
+                    }`}
                 />
               ))}
             </div>
@@ -669,9 +669,10 @@ function AccordionItem({ item, isOpen, onToggle }) {
   return (
     <div className="border-b border-white/10">
       <button
+        type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="w-full flex items-center justify-between gap-4 py-5 text-left group"
+        className="w-full flex items-center justify-between gap-4 py-5 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
       >
         <div className="flex items-baseline gap-5">
           <span className="micro-label text-amber flex-shrink-0">{item.id}</span>
@@ -681,14 +682,14 @@ function AccordionItem({ item, isOpen, onToggle }) {
           </span>
         </div>
         <div className={`flex-shrink-0 w-7 h-7 border flex items-center justify-center transition-all duration-300
-          ${isOpen ? 'border-amber bg-amber text-white' : 'border-white/20 text-white/50'}`}>
+          ${isOpen ? 'border-amber bg-amber text-white' : 'border-white/25 text-white/70'}`}>
           {isOpen ? <Minus size={13} /> : <Plus size={13} />}
         </div>
       </button>
       <div
-        className={`overflow-hidden transition-all duration-400 ease-elegant ${isOpen ? 'max-h-96 pb-5' : 'max-h-0'}`}
+        className={`overflow-hidden transition-all duration-[400ms] ease-elegant ${isOpen ? 'max-h-96 pb-5' : 'max-h-0'}`}
       >
-        <p className="text-sm text-white/50 leading-relaxed pl-0 sm:pl-10">
+        <p className="text-sm text-white/70 leading-relaxed pl-0 sm:pl-10">
           {item.answer}
         </p>
       </div>
@@ -705,13 +706,13 @@ function PartnersFaqSection() {
         {/* Partners strip */}
         <div className="reveal mb-16 md:mb-20">
           <span className="micro-label text-amber block mb-8 text-center">• Featured Partners</span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-0 border-t border-l border-white/8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-0 border-t border-l border-white/[0.08]">
             {PARTNERS.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-center py-5 px-4 border-r border-b border-white/8 hover:bg-white/5 transition-colors duration-300"
+                className="flex items-center justify-center py-5 px-4 border-r border-b border-white/[0.08] hover:bg-white/5 transition-colors duration-300"
               >
-                <span className="font-display font-bold text-white/30 text-xs md:text-sm tracking-wide hover:text-white/60 transition-colors duration-300 text-center">
+                <span className="font-display font-bold text-white/55 text-xs md:text-sm tracking-wide hover:text-white/85 transition-colors duration-300 text-center">
                   {p.name}
                 </span>
               </div>
@@ -727,7 +728,7 @@ function PartnersFaqSection() {
             <h2 className="font-display text-display-md font-bold text-white leading-tight tracking-tight mb-4">
               Frequently Asked Questions
             </h2>
-            <p className="text-sm text-white/40 leading-relaxed mb-6">
+            <p className="text-sm text-white/65 leading-relaxed mb-6">
               Everything you need to know before starting your project with I Square Spaces.
             </p>
             <Link
@@ -760,12 +761,15 @@ function PartnersFaqSection() {
 // CTA Banner — before footer
 // ─────────────────────────────────────────────────────────────────────────────
 function CtaBanner() {
+  const businessEmail = getBusinessEmail();
+  const businessPhones = getBusinessPhones();
+
   return (
     <section className="relative py-24 overflow-hidden bg-alabaster">
       {/* Subtle image bg */}
       <div className="absolute inset-0">
         <img
-          src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1800&q=50&auto=format"
+          src={PAGE_IMAGES.homeCtaBg}
           alt=""
           aria-hidden="true"
           loading="lazy"
@@ -791,6 +795,27 @@ function CtaBanner() {
             Contact Us
           </Link>
         </div>
+        {(businessEmail || businessPhones.length > 0) && (
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-stone">
+            {businessEmail && (
+              <a
+                href={`mailto:${businessEmail}`}
+                className="font-semibold text-obsidian hover:text-amber transition-colors py-1 break-all"
+              >
+                {businessEmail}
+              </a>
+            )}
+            {businessPhones.map((phoneItem) => (
+              <a
+                key={phoneItem.key}
+                href={phoneItem.href}
+                className="font-semibold text-obsidian hover:text-amber transition-colors py-1"
+              >
+                {phoneItem.value}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

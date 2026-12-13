@@ -1,12 +1,15 @@
 /**
- * Extract normalized client IP address from request socket (or proxy header if trusted).
+ * Extract normalized client IP address from request socket (or proxy headers if trusted).
  */
 export function extractClientIp(req, { trustProxy = false } = {}) {
   let ip = req?.socket?.remoteAddress || 'unknown';
   if (trustProxy) {
-    const forwarded = req?.headers?.['x-forwarded-for'];
-    if (typeof forwarded === 'string' && forwarded.trim()) {
-      ip = forwarded.split(',')[0].trim();
+    const headerIp =
+      req?.headers?.['x-vercel-forwarded-for'] ||
+      req?.headers?.['x-forwarded-for'] ||
+      req?.headers?.['x-real-ip'];
+    if (typeof headerIp === 'string' && headerIp.trim()) {
+      ip = headerIp.split(',')[0].trim();
     }
   }
   return ip.replace(/^::ffff:/, '');

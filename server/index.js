@@ -14,6 +14,8 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -29,10 +31,49 @@ function applySecurityHeaders(res) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 }
 
+function getDefaultAllowedOrigins() {
+  const configured = (process.env.ALLOWED_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  const platformOrigins = [
+    'https://isquarespaces.com',
+    'https://www.isquarespaces.com',
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : '',
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '',
+  ].filter(Boolean);
+
+  return Array.from(new Set([...configured, ...platformOrigins]));
+}
+
+function getDefaultTrustProxy() {
+  if (process.env.TRUST_PROXY === 'true') return true;
+  if (process.env.TRUST_PROXY === 'false') return false;
+  return process.env.VERCEL === '1';
+}
+
+function isSameHostOrigin(req, origin) {
+  const requestHost = req?.headers?.['x-forwarded-host'] || req?.headers?.host;
+  if (!requestHost) return false;
+  try {
+    return new URL(origin).host === requestHost;
+  } catch {
+    return false;
+  }
+}
+
 function applyCorsHeaders(req, res, allowedOrigins) {
   const origin = req.headers.origin;
   if (!origin) return;
-  if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+  if (
+    allowedOrigins.includes('*') ||
+    allowedOrigins.includes(origin) ||
+    isSameHostOrigin(req, origin)
+  ) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -80,18 +121,15 @@ function serveStaticIfAvailable(req, res, distDir) {
 }
 
 /**
- * Build the reusable `/api/*` request handler shared by both the standalone Node
- * server and Vite's dev server middleware.
+ * Build the reusable `/api/*` request handler shared by the standalone Node
+ * server, Vite dev middleware, and Vercel Serverless Functions.
  */
 export function createApiHandler({
   mailer = createMailer(),
   rateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 5 }),
   duplicateGuard = createDuplicateGuard({ ttlMs: 10 * 60 * 1000 }),
-  allowedOrigins = (process.env.ALLOWED_ORIGIN || 'http://localhost:5173')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
-  trustProxy = process.env.TRUST_PROXY === 'true',
+  allowedOrigins = getDefaultAllowedOrigins(),
+  trustProxy = getDefaultTrustProxy(),
   logger = console,
 } = {}) {
   const handleSiteVisit = createSiteVisitHandler({
@@ -102,9 +140,9 @@ export function createApiHandler({
     logger,
   });
 
-  return async function handleApiRequest(req, res) {
+  return async function handleApiRequest(req, res, routeOverride) {
     applySecurityHeaders(res);
-    const pathname = (req.url || '/').split('?')[0];
+    const pathname = routeOverride || (req.url || '/').split('?')[0];
     applyCorsHeaders(req, res, allowedOrigins);
 
     if (req.method === 'OPTIONS') {
@@ -115,7 +153,12 @@ export function createApiHandler({
 
     if (pathname === '/api/health') {
       if (req.method !== 'GET') {
-        return sendJson(res, 405, { ok: false, message: 'Method not allowed.' });
+        return sendJson(
+          res,
+          405,
+          { ok: false, message: 'Method not allowed.' },
+          { Allow: 'GET, OPTIONS' },
+        );
       }
       return sendJson(res, 200, {
         ok: true,
@@ -132,6 +175,20 @@ export function createApiHandler({
   };
 }
 
+let sharedServerlessHandler = null;
+
+/**
+ * Reuse a single API handler per warm serverless worker instance so rate limits
+ * and double-submit guards work on a best-effort basis within the same instance.
+ */
+export function getSharedApiHandler() {
+  if (!sharedServerlessHandler) {
+    loadEnv();
+    sharedServerlessHandler = createApiHandler();
+  }
+  return sharedServerlessHandler;
+}
+
 /**
  * Build the HTTP server with injectable dependencies for clean automated testing.
  */
@@ -139,11 +196,8 @@ export function createApp({
   mailer = createMailer(),
   rateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 5 }),
   duplicateGuard = createDuplicateGuard({ ttlMs: 10 * 60 * 1000 }),
-  allowedOrigins = (process.env.ALLOWED_ORIGIN || 'http://localhost:5173')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
-  trustProxy = process.env.TRUST_PROXY === 'true',
+  allowedOrigins = getDefaultAllowedOrigins(),
+  trustProxy = getDefaultTrustProxy(),
   distDir = resolve(process.cwd(), 'dist'),
   logger = console,
 } = {}) {

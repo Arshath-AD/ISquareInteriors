@@ -1,32 +1,118 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Central business data & configuration  (retained + extended for new palette)
 // ─────────────────────────────────────────────────────────────────────────────
+import { SITE_IMAGES } from './images.js';
+
+const ENV_PRIMARY_PHONE =
+  (import.meta.env && import.meta.env.VITE_PRIMARY_PHONE) ||
+  (typeof process !== 'undefined' && process.env
+    ? process.env.VITE_PRIMARY_PHONE || process.env.PRIMARY_PHONE || process.env.primaryPhone
+    : '') ||
+  null;
+
+const ENV_SECONDARY_PHONE =
+  (import.meta.env && import.meta.env.VITE_SECONDARY_PHONE) ||
+  (typeof process !== 'undefined' && process.env
+    ? process.env.VITE_SECONDARY_PHONE || process.env.SECONDARY_PHONE || process.env.secondaryPhone
+    : '') ||
+  null;
+
+const ENV_TRAINING_FORM_URL =
+  (import.meta.env && import.meta.env.VITE_TRAINING_FORM_URL) || null;
 
 export const BUSINESS = {
-  name:      'I Square Spaces',
-  tagline:   'Designing Spaces. Defining Lives.',
+  name: 'I Square Spaces',
+  tagline: 'Designing Spaces. Defining Lives.',
   shortDesc: 'A professional interior design and training studio crafting elegant, functional spaces for homes and businesses across India.',
-  phone:    '[PLACEHOLDER — Add phone number]',
-  email:    '[PLACEHOLDER — Add email address]',
-  address:  '[PLACEHOLDER — Add business address]',
+  // Official phone numbers & training application form loaded via Vite public env vars
+  primaryPhone: ENV_PRIMARY_PHONE,
+  secondaryPhone: ENV_SECONDARY_PHONE,
+  trainingFormUrl: ENV_TRAINING_FORM_URL,
+  email: 'isquarespacespvt@gmail.com',
+  address: null,
   whatsapp: null,
   social: {
-    instagram: null,
-    facebook:  null,
-    youtube:   null,
-    linkedin:  null,
+    instagram: 'https://www.instagram.com/Isquarespaces',
+    facebook: 'https://www.facebook.com/share/1FgTGiQsSc/',
+    youtube: 'https://www.youtube.com/@isqaurespaces',
+    linkedin: null,
   },
   siteUrl: 'https://isquarespaces.com',
 };
 
+export const SOCIAL_PLATFORMS = [
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'facebook', label: 'Facebook' },
+  { key: 'youtube', label: 'YouTube' },
+  { key: 'linkedin', label: 'LinkedIn' },
+];
+
+const PENDING_PHONE_TOKENS = new Set(['pnum1', 'pnum2']);
+
+export function hasConfiguredText(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('[PLACEHOLDER')) return false;
+  return !PENDING_PHONE_TOKENS.has(trimmed.toLowerCase());
+}
+
+export function toTelHref(phone) {
+  return `tel:${String(phone).replace(/[^+\d]/g, '')}`;
+}
+
+export function getBusinessPhones() {
+  return [
+    { key: 'primary', label: 'Primary Phone', value: BUSINESS.primaryPhone },
+    { key: 'secondary', label: 'Secondary Phone', value: BUSINESS.secondaryPhone },
+  ]
+    .filter((entry) => hasConfiguredText(entry.value))
+    .map((entry) => ({
+      ...entry,
+      value: entry.value.trim(),
+      href: toTelHref(entry.value.trim()),
+    }));
+}
+
+export function getBusinessEmail() {
+  return hasConfiguredText(BUSINESS.email) ? BUSINESS.email.trim() : null;
+}
+
+export function getBusinessAddress() {
+  return hasConfiguredText(BUSINESS.address) ? BUSINESS.address.trim() : null;
+}
+
+export function getActiveSocials() {
+  return SOCIAL_PLATFORMS
+    .map((platform) => ({
+      ...platform,
+      url: BUSINESS.social?.[platform.key] || null,
+    }))
+    .filter((platform) => hasConfiguredText(platform.url));
+}
+
+export function getTrainingFormUrl(rawUrl = BUSINESS.trainingFormUrl) {
+  if (!hasConfiguredText(rawUrl)) return null;
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export const NAV_LINKS = [
-  { label: 'Home',       path: '/' },
-  { label: 'About Us',   path: '/about' },
-  { label: 'Services',   path: '/services' },
-  { label: 'Projects',   path: '/projects' },
-  { label: 'Training',   path: '/training' },
+  { label: 'Home', path: '/' },
+  { label: 'About Us', path: '/about' },
+  { label: 'Services', path: '/services' },
+  { label: 'Projects', path: '/projects' },
+  { label: 'Training', path: '/training' },
   { label: 'Site Visit', path: '/site-visit' },
-  { label: 'Contact',    path: '/contact' },
+  { label: 'Contact', path: '/contact' },
 ];
 
 export const SERVICES = [
@@ -70,108 +156,101 @@ export const SERVICES = [
 export const PROJECTS = [
   {
     id: 'p1',
-    title: 'Modern Minimalist Living Room',
-    category: 'Residential',
-    location: '[Location]',
-    year: '2024',
-    description: 'A serene living space defined by clean lines, a restrained palette and carefully selected materials that prioritise calm and function.',
-    tags: ['Living Room', 'Minimalist', 'Residential'],
-    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80&auto=format',
+    title: 'Fluted Timber Living & TV Wall',
+    category: 'Living Room',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'A tailored living room media wall pairing warm fluted walnut panelling, brass inlay trims, backlit shelves, and a curved floating wood-and-cream console.',
+    tags: ['Living Room', 'TV Unit', 'Fluted Timber'],
+    image: SITE_IMAGES.livingRoom.tvShowcase,
     featured: true,
   },
   {
     id: 'p2',
-    title: 'Contemporary Modular Kitchen',
+    title: 'Matte Charcoal Modular Kitchen',
     category: 'Kitchen',
-    location: '[Location]',
-    year: '2024',
-    description: 'A high-specification modular kitchen with integrated appliances, handleless cabinetry and a dramatic waterfall island.',
-    tags: ['Kitchen', 'Modular', 'Contemporary'],
-    image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&q=80&auto=format',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'An open-plan L-shaped matte charcoal modular kitchen with cove-lit slatted ceiling detail, marble-veined backsplash, black granite counters, and display partition.',
+    tags: ['Modular Kitchen', 'Charcoal Finish', 'Cove Lighting'],
+    image: SITE_IMAGES.kitchen.charcoalModular,
     featured: true,
   },
   {
     id: 'p3',
-    title: 'Executive Office Interior',
-    category: 'Commercial',
-    location: '[Location]',
-    year: '2024',
-    description: 'An executive office suite that communicates authority and calm through dark-toned millwork, leather accents and curated art.',
-    tags: ['Office', 'Commercial', 'Executive'],
-    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80&auto=format',
+    title: 'Marble-Veined Open Wardrobe Suite',
+    category: 'Bedroom',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'Floor-to-ceiling marble-veined bedroom wardrobe featuring warm LED shelf illumination, glass hanging bay, pull-out accessory organisers, and deep drawers.',
+    tags: ['Bedroom', 'Wardrobe', 'LED Joinery'],
+    image: SITE_IMAGES.bedroom.marbleWardrobe,
     featured: true,
   },
   {
     id: 'p4',
-    title: 'Master Bedroom Retreat',
-    category: 'Residential',
-    location: '[Location]',
-    year: '2023',
-    description: 'A master bedroom conceived as a private retreat — layered textures, ambient lighting and bespoke joinery create a sanctuary.',
-    tags: ['Bedroom', 'Luxury', 'Residential'],
-    image: 'https://images.unsplash.com/photo-1540518614846-7eded433c457?w=1200&q=80&auto=format',
-    featured: false,
+    title: 'Illuminated Staircase & Media Hall',
+    category: 'Living Room',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'A bright duplex hall integrating warm LED step risers, custom under-stair timber storage, stainless steel railings, and a slatted walnut TV feature wall.',
+    tags: ['Living Room', 'Staircase', 'Under-Stair Storage'],
+    image: SITE_IMAGES.livingRoom.staircaseHall,
+    featured: true,
   },
   {
     id: 'p5',
-    title: 'Complete Home — 3BHK',
-    category: 'Residential',
-    location: '[Location]',
-    year: '2023',
-    description: 'A complete 3BHK interior delivered from concept to handover, with a consistent design language across all rooms.',
-    tags: ['Complete Home', '3BHK', 'Residential'],
-    image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&q=80&auto=format',
+    title: 'Two-Tone Marble & Grid-Glass Kitchen',
+    category: 'Kitchen',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'Charcoal and warm cream modular cabinetry paired with veined grey-and-gold tile cladding, wired glass upper units, and seamless under-cabinet LED strips.',
+    tags: ['Modular Kitchen', 'Two-Tone', 'Granite Counter'],
+    image: SITE_IMAGES.kitchen.twoToneMarble,
     featured: false,
   },
   {
     id: 'p6',
-    title: 'Boutique Retail Interior',
-    category: 'Commercial',
-    location: '[Location]',
-    year: '2023',
-    description: 'A boutique retail environment designed to enhance the brand experience through thoughtful spatial sequencing.',
-    tags: ['Retail', 'Commercial', 'Boutique'],
-    image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&q=80&auto=format',
+    title: 'Charcoal Sliding Mirror Wardrobe',
+    category: 'Bedroom',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'Space-saving matte charcoal sliding wardrobe with integrated full-length mirror, copper-bronze recessed handles, and spacious overhead loft cabinets.',
+    tags: ['Bedroom', 'Sliding Wardrobe', 'Loft Storage'],
+    image: SITE_IMAGES.bedroom.slidingWardrobe,
+    featured: false,
+  },
+  {
+    id: 'p7',
+    title: 'Black Marble & Timber Window Kitchen',
+    category: 'Kitchen',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'High-contrast black marble and cream laminate kitchen anchored by a warm wooden louvered window, mesh-glass loft storage, and continuous task lighting.',
+    tags: ['Kitchen', 'Marble Laminate', 'Task Lighting'],
+    image: SITE_IMAGES.kitchen.louverWindow,
+    featured: false,
+  },
+  {
+    id: 'p8',
+    title: 'Minimalist Fluted Media Console',
+    category: 'Living Room',
+    location: 'Residential Interior',
+    year: 'Completed',
+    description: 'Clean vertical charcoal-wood fluted wall treatment accented with a dark stone panel, warm architectural sconce, and floating two-tone console drawers.',
+    tags: ['Living Room', 'Wall Panelling', 'Minimalist'],
+    image: SITE_IMAGES.livingRoom.flutedMedia,
     featured: false,
   },
 ];
 
-export const PROJECT_CATEGORIES = ['All', 'Residential', 'Commercial', 'Kitchen'];
+export const PROJECT_CATEGORIES = ['All', 'Living Room', 'Kitchen', 'Bedroom'];
 
 export const STATS = [
-  { value: '150+', label: 'Projects Completed' },
-  { value: '8+',   label: 'Years of Experience' },
+  { value: '300+', label: 'Projects Completed' },
+  { value: '5+', label: 'Years of Experience' },
   { value: '100%', label: 'Client Satisfaction' },
-  { value: '5',    label: 'Design Specialisations' },
-];
-
-export const TESTIMONIALS = [
-  {
-    id: 't1',
-    quote: 'I Square Spaces transformed our apartment into a home we are truly proud of. Every detail was considered and the execution was flawless.',
-    author: '[Client Name]',
-    role:   'Homeowner',
-  },
-  {
-    id: 't2',
-    quote: 'Our new office reflects exactly who we are as a brand. The team at I Square Spaces listened, understood and delivered beyond expectations.',
-    author: '[Client Name]',
-    role:   'Business Owner',
-  },
-  {
-    id: 't3',
-    quote: 'The modular kitchen they designed for us is both beautiful and incredibly practical. We use and love every inch of it.',
-    author: '[Client Name]',
-    role:   'Homeowner',
-  },
-];
-
-export const PROCESS_STEPS = [
-  { step: '01', title: 'Initial Consultation', desc: 'We begin with a detailed conversation to understand your vision, lifestyle, budget and timeline.' },
-  { step: '02', title: 'Concept & Design',     desc: 'Our designers develop space plans, mood boards and 3D visualisations tailored to your brief.' },
-  { step: '03', title: 'Selection & Approval', desc: 'We guide you through material, finish and furniture selections — presenting clear options.' },
-  { step: '04', title: 'Execution',            desc: 'Our trusted contractors and craftspeople bring the design to life with precision and care.' },
-  { step: '05', title: 'Handover',             desc: 'We walk you through the finished space and provide post-project support to ensure satisfaction.' },
+  { value: '5', label: 'Design Specialisations' },
 ];
 
 export const TRAINING_HIGHLIGHTS = [
@@ -184,8 +263,8 @@ export const TRAINING_HIGHLIGHTS = [
 ];
 
 export const SITE_VISIT_STEPS = [
-  { step: '01', title: 'Submit Your Request',   desc: 'Fill in a brief about your space, project scope and preferred dates.' },
-  { step: '02', title: 'Confirmation',          desc: 'Our team will contact you within 24 hours to confirm your appointment.' },
-  { step: '03', title: 'Site Visit',            desc: 'A designer visits your space, takes measurements and discusses requirements.' },
-  { step: '04', title: 'Free Quotation',        desc: 'You receive a detailed, transparent quotation within 48 hours of the visit.' },
+  { step: '01', title: 'Submit Your Request', desc: 'Fill in a brief about your space, project scope and preferred dates.' },
+  { step: '02', title: 'Confirmation', desc: 'Our team will contact you within 24 hours to confirm your appointment.' },
+  { step: '03', title: 'Site Visit', desc: 'A designer visits your space, takes measurements and discusses requirements.' },
+  { step: '04', title: 'Free Quotation', desc: 'You receive a detailed, transparent quotation within 48 hours of the visit.' },
 ];

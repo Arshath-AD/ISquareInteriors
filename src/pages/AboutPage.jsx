@@ -3,6 +3,7 @@ import { ArrowRight, Eye, Lightbulb, Heart, Award } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import SectionHeading from '../components/SectionHeading';
 import { STATS } from '../data/config';
+import { PAGE_IMAGES } from '../data/images';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const VALUES = [
@@ -21,7 +22,7 @@ export default function AboutPage() {
         title="About I Square Spaces"
         subtitle="A design studio driven by craft, curiosity and a belief that great interiors change how people live."
         breadcrumb={[{ label: 'Home', path: '/' }, { label: 'About Us' }]}
-        image="/Landscape/lans1.png"
+        image={PAGE_IMAGES.about.hero}
         bottomFade="alabaster"
       />
 
@@ -51,10 +52,10 @@ export default function AboutPage() {
             <div className="reveal">
               <div className="relative">
                 <img
-                  src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&q=75&auto=format"
-                  alt="A beautifully designed living room by I Square Spaces"
+                  src={PAGE_IMAGES.about.story}
+                  alt="Bespoke fluted timber living room media unit by I Square Spaces"
                   loading="lazy"
-                  className="w-full aspect-[4/5] object-cover"
+                  className="w-full aspect-[4/3] object-cover"
                 />
                 {/* Gradient scrim for depth */}
                 <div
@@ -72,11 +73,11 @@ export default function AboutPage() {
       {/* ── Stats bar ─────────────────────────────────────────────── */}
       <section className="bg-obsidian py-14">
         <div className="container-site">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x md:divide-white/8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x md:divide-white/[0.08]">
             {STATS.map(({ value, label }) => (
               <div key={label} className="text-center px-6 reveal">
                 <p className="font-display text-4xl font-bold text-amber mb-1">{value}</p>
-                <p className="micro-label text-white/40">{label}</p>
+                <p className="micro-label text-white/65">{label}</p>
               </div>
             ))}
           </div>
@@ -139,7 +140,7 @@ export default function AboutPage() {
         <div className="container-site relative z-10">
           <div className="max-w-3xl mx-auto text-center reveal">
             <SectionHeading label="Design Philosophy" title="How We Approach Design" align="center" light />
-            <div className="mt-8 space-y-4 text-white/50 text-sm leading-relaxed">
+            <div className="mt-8 space-y-4 text-white/75 text-sm leading-relaxed">
               <p>We begin every project by listening — not just to what you want your space to look like, but how you want it to feel, how you want to live in it and what it means to you.</p>
               <p>From that foundation, we build a design concept rooted in your life, not in trends. We select materials, proportions and palettes that will age gracefully and never feel outdated.</p>
               <p>Throughout execution, we maintain rigorous standards — managing every contractor, supplier and craftsperson to ensure the final space matches the vision we developed together.</p>
